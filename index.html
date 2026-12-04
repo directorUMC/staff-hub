@@ -34,6 +34,13 @@
   var p = new URLSearchParams(location.search), keep = new URLSearchParams();
   ["code", "state", "error"].forEach(function (k) { if (p.has(k)) keep.set(k, p.get(k)); });
   if (location.search) history.replaceState(null, "", location.pathname + location.hash);
+  /* Direct link to one tool: hub.uprightmigration.com.au/#open-<tool id>. Kept for 10 minutes in this tab so it
+     survives the Google sign-in round trip; a plain visit without the link forgets it. */
+  var m = /^#open-([a-z0-9-]{1,60})$/i.exec(location.hash), open = null;
+  if (m) { open = m[1].toLowerCase(); ls(function () { sessionStorage.setItem("umc-open", JSON.stringify({ id: open, t: Date.now() })); }); }
+  else if (keep.has("code")) { var sv = ls(function () { return JSON.parse(sessionStorage.getItem("umc-open") || "null"); }); if (sv && Date.now() - sv.t < 600000) open = sv.id; ls(function () { sessionStorage.removeItem("umc-open"); }); }
+  else ls(function () { sessionStorage.removeItem("umc-open"); });
+  if (open) keep.set("open", open);
   frame.setAttribute("credentialless", "");
   frame.src = HUB + (keep.toString() ? "?" + keep.toString() : "");
   frame.addEventListener("load", function () { setTimeout(function () { document.getElementById("wait").className = "gone"; }, 600); });
