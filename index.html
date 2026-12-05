@@ -36,11 +36,13 @@
   if (location.search) history.replaceState(null, "", location.pathname + location.hash);
   /* Direct link to one tool: hub.uprightmigration.com.au/#open-<tool id>. Kept for 10 minutes in this tab so it
      survives the Google sign-in round trip; a plain visit without the link forgets it. */
-  var m = /^#open-([a-z0-9-]{1,60})$/i.exec(location.hash), open = null;
-  if (m) { open = m[1].toLowerCase(); ls(function () { sessionStorage.setItem("umc-open", JSON.stringify({ id: open, t: Date.now() })); }); }
-  else if (keep.has("code")) { var sv = ls(function () { return JSON.parse(sessionStorage.getItem("umc-open") || "null"); }); if (sv && Date.now() - sv.t < 600000) open = sv.id; ls(function () { sessionStorage.removeItem("umc-open"); }); }
+  /* #tool-<tool id> opens that tool alone in this tab (no Hub around it): the tool's "Open in browser" button. */
+  var m = /^#(open|tool)-([a-z0-9-]{1,60})$/i.exec(location.hash), open = null, solo = false;
+  if (m) { open = m[2].toLowerCase(); solo = m[1].toLowerCase() === "tool"; ls(function () { sessionStorage.setItem("umc-open", JSON.stringify({ id: open, solo: solo, t: Date.now() })); }); }
+  else if (keep.has("code")) { var sv = ls(function () { return JSON.parse(sessionStorage.getItem("umc-open") || "null"); }); if (sv && Date.now() - sv.t < 600000) { open = sv.id; solo = !!sv.solo; } ls(function () { sessionStorage.removeItem("umc-open"); }); }
   else ls(function () { sessionStorage.removeItem("umc-open"); });
   if (open) keep.set("open", open);
+  if (open && solo) keep.set("solo", "1");
   frame.setAttribute("credentialless", "");
   frame.src = HUB + (keep.toString() ? "?" + keep.toString() : "");
   frame.addEventListener("load", function () { setTimeout(function () { document.getElementById("wait").className = "gone"; }, 600); });
@@ -59,6 +61,8 @@
       ls(function () { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf("umc-hub:") === 0) items[k.slice(8)] = JSON.parse(localStorage.getItem(k)); } });
       e.source.postMessage({ type: "hub-store", items: items }, e.origin);
       document.getElementById("wait").className = "gone";
+    } else if (d.type === "hub-title" && typeof d.title === "string" && d.title.length < 120) {
+      document.title = d.title;
     } else if (d.type === "hub-set" && typeof d.k === "string" && d.k.length < 120) {
       ls(function () { if (d.v == null) localStorage.removeItem("umc-hub:" + d.k); else localStorage.setItem("umc-hub:" + d.k, JSON.stringify(d.v)); });
     }
