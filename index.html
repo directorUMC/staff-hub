@@ -43,24 +43,80 @@
   else ls(function () { sessionStorage.removeItem("umc-open"); });
   if (open) keep.set("open", open);
   if (open && solo) keep.set("solo", "1");
-  frame.setAttribute("credentialless", "");
-  frame.src = HUB + (keep.toString() ? "?" + keep.toString() : "");
+  /* Fast start: this page keeps a copy of the Hub page on the device (its own small database) and shows it at once.
+     Google's sign-in return (code/state/error) always goes the long way, through the web app itself. Each visit
+     checks for a newer Hub page; if the copy can't start, the long way is used and the copy is dropped. */
+  var started = Date.now(), hello = false, viaCopy = false;
+  function viaGoogle() {
+    viaCopy = false; frame.removeAttribute("srcdoc");
+    frame.setAttribute("credentialless", "");
+    frame.src = HUB + (keep.toString() ? "?" + keep.toString() : "");
+  }
+  function viaShell(sh) {
+    var boot = { execUrl: sh.execUrl || HUB, shell: 1 };
+    if (open) { boot.open = open; if (solo) boot.solo = true; }
+    viaCopy = true; hello = false;
+    frame.removeAttribute("credentialless"); frame.removeAttribute("src");
+    frame.srcdoc = sh.html.replace('"@@BOOT@@"', function () { return JSON.stringify(boot).replace(/</g, "\\u003c"); });
+    setTimeout(function () { if (viaCopy && !hello) { kv("del", "shell").then(function () { setTimeout(function () { refreshShell(null); }, 6000); }, function () {}); viaGoogle(); } }, 8000);   // the copy didn't start: go the long way
+  }
+  var canCopy = !keep.has("code") && !keep.has("state") && !keep.has("error") && typeof DecompressionStream === "function" && !!window.indexedDB && !!window.fetch;
+  if (canCopy) kv("get", "shell").then(function (sh) {
+    if (sh && sh.html && sh.ver) viaShell(sh); else viaGoogle();
+    setTimeout(function () { refreshShell(sh); }, sh ? 300 : 6000);
+  }, viaGoogle);
+  else viaGoogle();
+  function refreshShell(had) {
+    fetch(HUB, { method: "POST", credentials: "omit", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ rpc: "shell", payload: { have: had && had.ver || "" } }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r || !r.ok || !r.data || !r.data.gz) return;
+        var d = r.data, bin = atob(d.gz), u = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(function (html) {
+          if (d.len && html.length !== d.len) return;
+          var sh = { ver: d.ver, html: html, execUrl: d.execUrl || "" };
+          return kv("put", "shell", sh).then(function () { if (viaCopy && Date.now() - started < 20000) viaShell(sh); });   // a newer Hub page: use it now if the visit has only just started
+        });
+      }).catch(function () {});
+  }
   frame.addEventListener("load", function () { setTimeout(function () { document.getElementById("wait").className = "gone"; }, 600); });
   setTimeout(function () { document.getElementById("slow").hidden = false; }, 12000);
 
   function ls(fn) { try { return fn(); } catch (e) { return null; } }
+  /* A tiny key/value store in this page's own database (IndexedDB): the Hub page copy and tool pages. */
+  var dbp;
+  function kv(op, k, v) {
+    if (!window.indexedDB) return Promise.reject(new Error("no db"));
+    if (!dbp) dbp = new Promise(function (res, rej) {
+      var q = indexedDB.open("umc-hub", 1);
+      q.onupgradeneeded = function () { q.result.createObjectStore("kv"); };
+      q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); };
+    });
+    return dbp.then(function (db) { return new Promise(function (res, rej) {
+      var tx = db.transaction("kv", op === "get" ? "readonly" : "readwrite"), st = tx.objectStore("kv");
+      var q = op === "get" ? st.get(k) : op === "put" ? st.put(v, k) : st.delete(k);
+      q.onsuccess = function () { res(op === "get" ? q.result : true); }; q.onerror = function () { rej(q.error); };
+    }); });
+  }
   function fromHub(src) {   // true only for windows inside our own frame
     for (var w = src, i = 0; w && i < 6; i++) { if (w === frame.contentWindow) return true; var up = ls(function () { return w.parent; }); if (!up || up === w) break; w = up; }
     return false;
   }
   window.addEventListener("message", function (e) {
     var d = e.data; if (!d || typeof d.type !== "string" || !fromHub(e.source)) return;
-    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return;   // the Hub runs on *-script.googleusercontent.com
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) && !(viaCopy && e.origin === location.origin)) return;   // the Hub runs on *-script.googleusercontent.com (or here, from the kept copy)
     if (d.type === "hub-hello") {
       var items = {};
       ls(function () { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf("umc-hub:") === 0) items[k.slice(8)] = JSON.parse(localStorage.getItem(k)); } });
-      e.source.postMessage({ type: "hub-store", items: items }, e.origin);
+      hello = true;
+      e.source.postMessage({ type: "hub-store", items: items, caps: { cache: !!window.indexedDB } }, e.origin);
       document.getElementById("wait").className = "gone";
+    } else if (d.type === "hub-cget" && typeof d.k === "string" && d.k.length < 200) {   // tool pages kept on this device
+      var src = e.source, org = e.origin, id = d.id;
+      kv("get", "c:" + d.k).then(function (v) { src.postMessage({ type: "hub-cval", id: id, v: v == null ? null : v }, org); }, function () { src.postMessage({ type: "hub-cval", id: id, v: null }, org); });
+    } else if (d.type === "hub-cput" && typeof d.k === "string" && d.k.length < 200) {
+      kv("put", "c:" + d.k, d.v).catch(function () {});
     } else if (d.type === "hub-title" && typeof d.title === "string" && d.title.length < 120) {
       document.title = d.title;
     } else if (d.type === "hub-set" && typeof d.k === "string" && d.k.length < 120) {
