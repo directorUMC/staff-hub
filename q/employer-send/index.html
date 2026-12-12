@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Employer Questionnaire – SBS, 482 and 186 Nomination</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F6FA;--surface:#FFFFFF;--ink:#1B2330;--muted:#5B6573;--line:#DCE1E8;
+  --accent:#1F63A8;--accent-soft:#E8F1FA;--accent-ink:#FFFFFF;--green:#4FAE4A;--yellow:#F2C230;--flag:#A15C12;--flag-soft:#FBF0E1;--danger:#A33A3A;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#12171E;--surface:#1A212B;--ink:#E6EAF0;--muted:#9AA5B4;--line:#2E3844;
+  --accent:#6FAAE3;--accent-soft:#172A3E;--accent-ink:#0B1622;--green:#6CC266;--yellow:#F2C94C;--flag:#E0A35A;--flag-soft:#33271A;--danger:#E07A7A;}}
+:root[data-theme="dark"]{
+  --paper:#12171E;--surface:#1A212B;--ink:#E6EAF0;--muted:#9AA5B4;--line:#2E3844;
+  --accent:#6FAAE3;--accent-soft:#172A3E;--accent-ink:#0B1622;--green:#6CC266;--yellow:#F2C94C;--flag:#E0A35A;--flag-soft:#33271A;--danger:#E07A7A;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.top{background:#FFFFFF;color:#1B2330;position:relative}
+.top::after{content:"";display:block;height:5px;background:linear-gradient(90deg,#1F63A8 0 60%,#4FAE4A 60% 82%,#F2C230 82% 100%)}
+.logo{display:block;height:88px;width:auto}
+.top .contact{color:#5B6573}
+.top .contact a{color:#1F63A8;text-decoration:none}
+.top-in{max-width:1180px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.2px}
+.brand small{display:block;font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:0}
+.contact{font-size:13px;color:var(--muted);text-align:right}
+.hero{max-width:1180px;margin:0 auto;padding:44px 24px 10px}
+.hero .eyebrow{max-width:none;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0;padding:0;list-style:none;counter-reset:st;max-width:900px}
+.steps li{counter-increment:st;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 52px;position:relative;font-size:14px;color:var(--muted)}
+.steps li strong{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.steps li::before{content:counter(st);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:600;display:grid;place-items:center}
+.refchip{display:inline-flex;gap:8px;align-items:center;margin-top:18px;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-size:13.5px}
+.refchip b{font-variant-numeric:tabular-nums}
+@media (max-width:760px){.steps{grid-template-columns:1fr}.logo{height:56px}}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 10px;max-width:22ch}
+.hero p{margin:0;color:var(--muted);max-width:64ch}
+.shell{max-width:1180px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+.rail ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.rail li{counter-increment:s}
+.rail ol button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:baseline;width:100%;padding:8px 10px;border-radius:6px;color:var(--muted);font-size:14px}
+.rail ol button::before{content:counter(s);font-variant-numeric:tabular-nums;min-width:18px;font-size:12.5px;color:var(--muted)}
+.rail ol button:hover{background:var(--accent-soft);color:var(--ink)}
+.rail ol button[aria-current="step"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.rail ol button .tick{margin-left:auto;font-size:12px;color:var(--accent)}
+.rail ol button .miss{margin-left:auto;font-size:12px;color:var(--flag)}
+.rail ol button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{margin:18px 10px 0;font-size:12.5px;color:var(--muted)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.main{min-width:0}
+.sec-h{margin:0 0 6px;font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.2}
+.sec-intro{color:var(--muted);margin:0 0 26px;max-width:66ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
+.f{grid-column:1/-1;min-width:0}
+.f.half{grid-column:auto}
+.f>label,.f>.lab{display:block;font-weight:500;margin-bottom:6px}
+.req{color:var(--flag);margin-left:3px}
+.qtip{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:8px;border-radius:50%;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font:600 13px/1 var(--sans);cursor:pointer;vertical-align:1px;padding:0;position:relative}
+.qtip::after{content:"";position:absolute;inset:-11px}
+.qtip[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
+.qtip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tipbox{font-size:13.5px;background:var(--accent-soft);border-radius:6px;padding:10px 12px;margin:2px 0 10px;color:var(--ink)}
+.help{font-size:13px;color:var(--muted);margin:-2px 0 8px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=url],select,textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
+textarea{min-height:104px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.f.invalid input,.f.invalid select,.f.invalid textarea{border-color:var(--flag)}
+.f.invalid .err{display:block}
+.err{display:none;font-size:12.5px;color:var(--flag);margin-top:5px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;font-size:14px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+span{font-weight:600}
+.seg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.checks{display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer}
+.checks label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.checks input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.checks small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.sub{grid-column:1/-1;margin:14px 0 -4px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--serif);font-weight:600;font-size:18px}
+.sub+.note{margin-top:0}
+.note{grid-column:1/-1;font-size:13.5px;color:var(--muted);background:var(--accent-soft);border-radius:6px;padding:10px 14px}
+.note.warn{background:var(--flag-soft);color:var(--ink)}
+.rep{grid-column:1/-1;display:grid;gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:20px 20px 22px}
+.card .card{background:var(--paper);border-radius:8px;padding:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.card-h strong{font-family:var(--serif);font-size:18px;font-weight:600}
+.card .card .card-h strong{font-family:var(--sans);font-size:14.5px}
+.btn{font:inherit;font-weight:500;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}
+.btn.link{border:none;background:none;padding:6px 8px;min-height:0;color:var(--muted);font-size:13.5px}
+.btn.link:hover{color:var(--danger)}
+.btn.add{justify-self:start;border-style:dashed}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.review-list{list-style:none;padding:0;margin:0 0 24px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.review-list li{display:flex;justify-content:space-between;gap:16px;padding:14px 18px;border-top:1px solid var(--line);align-items:center}
+.review-list li:first-child{border-top:none}
+.review-list .ok{color:var(--accent);font-size:13.5px}
+.review-list .todo{color:var(--flag);font-size:13.5px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
+.status{font-size:13.5px;color:var(--muted);min-height:20px}
+.footer-tools{margin-top:18px;font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.saved{font-size:12.5px;color:var(--muted);margin:14px 10px 0}
+.mbar{display:none}
+input,select,textarea{font-size:16px!important}
+.seg label{flex:0 1 auto;justify-content:center;text-align:center}
+.filepick{display:flex;align-items:center;gap:14px;flex-wrap:wrap;cursor:pointer;position:relative}
+.filepick .btn{pointer-events:none}
+.filepick .fname{color:var(--muted);font-size:14px;word-break:break-all}
+.filepick:focus-within .btn{outline:2px solid var(--accent);outline-offset:2px}
+.f.invalid .filepick .btn{border-color:var(--flag)}
+.stmts{margin:4px 0 0;padding:14px 18px 14px 34px;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:grid;gap:8px;font-size:14.5px}
+.navmsg{margin:18px 0 0;font-size:14px;color:var(--accent);min-height:0}
+.navmsg:empty{display:none}
+.nav .btn[data-act=saveform]{margin-right:10px}
+.rsec{margin:0 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.rhead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.rhead h3{margin:0;font-family:var(--serif);font-size:17px;font-weight:600}
+.rtable{overflow-x:auto}
+.rtable table{width:100%;border-collapse:collapse;font-size:14px}
+.rtable td,.rtable th{padding:9px 16px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+.rtable tr:first-child td,.rtable tr:first-child th{border-top:none}
+.rtable td.rq{width:48%;color:var(--muted)}
+.rtable tr.rsub th{background:var(--paper);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.rtable td.rlist{color:var(--muted);font-size:13.5px}
+.rblank{color:var(--flag);font-style:italic}
+.sendcard{margin:26px 0 8px;border:2px solid var(--accent);border-radius:12px;background:var(--surface);padding:22px}
+.sendcard h3{margin:0 0 6px;font-family:var(--serif);font-size:21px;font-weight:600}
+.sendcard p{margin:0 0 16px;color:var(--muted)}
+.sendbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sendbtns.one{grid-template-columns:1fr;max-width:460px;margin:0 auto}
+.sendbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:12px 16px;font-size:16px}
+.sendbtn .sb-s{font-size:12px;font-weight:400;opacity:.8}
+@media (max-width:560px){.sendbtns{grid-template-columns:1fr}.nav .btn[data-act=saveform]{margin-right:0}}
+.finish{display:grid;gap:14px;margin:6px 0 22px}
+.fstep{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:18px 18px 18px 64px;position:relative}
+.fstep::before{content:attr(data-n);position:absolute;left:18px;top:18px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:600}
+.fstep.done::before{content:"✓";background:#3E9A3A;color:#fff}
+.fstep h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.fstep p{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+.fstep .btn{width:100%;max-width:360px}
+.more{margin-top:10px;border-top:1px solid var(--line);padding-top:14px}
+.more summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:44px;display:flex;align-items:center}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 16px calc(96px + env(safe-area-inset-bottom,0px))}
+  .rail{position:sticky;top:0;z-index:20;background:var(--paper);margin:0 -16px;padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+  .mbar{display:flex;align-items:center;gap:10px}
+  .mbar .mt{flex:1;min-width:0}
+  .mbar .ms{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .mbar .mn{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+  .rail ol{display:none;margin-top:10px;max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px}
+  .rail.open ol{display:block}
+  .rail ol button[data-sec]{min-height:44px}
+  .progress{margin:8px 0 0}.progress .ptxt{display:none}
+  .saved{display:none}
+  .sec-h{font-size:22px;margin-top:16px}
+  .sec-intro{margin-bottom:20px;font-size:14.5px}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+  .nav .btn{flex:1}.nav span{display:none}.nav .btn[hidden]{display:none}
+  .hero{padding:22px 16px 14px}
+  .hero h1{font-size:28px}
+  .hero>p:not(.eyebrow){font-size:14.5px}
+  .steps{margin-top:16px;gap:8px}
+  .steps li{padding:10px 12px 10px 46px;font-size:13.5px}
+  .steps li::before{left:12px;top:10px}
+  .top-in{padding:10px 16px}
+  .contact{text-align:right;font-size:12px}
+  .contact .addr{display:none}
+  .fstep{padding:16px 16px 16px 58px}
+  .fstep::before{left:14px;top:16px}
+  .fstep .btn{max-width:none}
+}
+@media (max-width:560px){.grid{grid-template-columns:1fr;gap:16px}.f.half{grid-column:1/-1}.card{padding:16px}.seg label{flex:1 1 calc(50% - 8px);min-height:48px}.checks label{padding:14px}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+/* ---------- refreshed client styling ---------- */
+.f>label.uploadbox,.uploadbox{position:relative;display:flex;margin:0;font-weight:400;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:26px 16px;border:2px dashed #B9C6D4;border-radius:12px;background:#FAFCFE;cursor:pointer;text-align:center}
+.ask{display:flex;flex-direction:column;gap:3px;padding:14px 18px;margin:0 0 12px;background:#FFF8E1;border:1px solid #F2C230;border-left:5px solid #F2C230;border-radius:10px;color:#0F2B46}
+.ask strong{font-size:16.5px;font-weight:700}
+.ask span{font-size:14.5px;color:#4A5563}
+.stmts.numbered{counter-reset:st;list-style:none;padding:6px 18px 6px 20px;gap:0}
+.stmts.numbered li{counter-increment:st;position:relative;padding:10px 0 10px 38px;border-top:1px solid #DDE4EC}
+.stmts.numbered li:first-child{border-top:none}
+.stmts.numbered li::before{content:counter(st);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;background:#0F2B46;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.uploadbox:hover{border-color:#1F63A8;background:#F2F7FC}
+.uploadbox input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uploadbox:focus-within{outline:2px solid #1F63A8;outline-offset:2px}
+.ub-t{font-weight:700;color:#1F63A8;font-size:16px}
+.ub-s{font-size:13.5px;color:#566476}
+.uplist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.uplist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #D9E0E8;border-radius:10px;background:#fff}
+.uplist .un{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.uplist small{color:#566476}
+.f.invalid .uploadbox{border-color:var(--flag)}
+netlify-badge,#netlify-badge,[class*="netlify-badge"],a[href*="netlify.com"][target="_blank"][style*="position: fixed"]{display:none!important}
+:root{--sans:"Public Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:var(--sans);
+  --paper:#F4F7FA;--surface:#FFFFFF;--ink:#14263A;--muted:#566476;--line:#D9E0E8;--accent:#1F63A8;--accent-soft:#EAF2FB;--accent-ink:#FFFFFF;
+  --navy:#0F2B46;--leaf:#3F9B45;--leaf-soft:#EDF6EC;--flag:#A8610A;--flag-soft:#FDF3E3}
+body{font-size:16px;line-height:1.6;color:var(--ink)}
+.logo{height:60px}
+.hero{padding:40px 24px 6px}
+.hero h1{font-weight:700;font-size:clamp(30px,4vw,40px);letter-spacing:-.015em;color:var(--navy);margin:0 0 10px;max-width:none}
+.hero .lede{font-size:17px;color:var(--muted);max-width:64ch;margin:0}
+.greet{margin:18px 0 0;padding:12px 16px;border-left:4px solid var(--leaf);background:var(--leaf-soft);border-radius:0 8px 8px 0;color:var(--ink);max-width:64ch;font-size:15.5px}
+.steps{display:flex;gap:0;margin:26px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-width:920px;overflow:hidden}
+.steps li{flex:1;border:none;border-radius:0;border-left:1px solid var(--line);background:none;padding:16px 18px 16px 58px;font-size:14.5px}
+.steps li:first-child{border-left:none}
+.steps li strong{font-weight:700;color:var(--navy)}
+.steps li::before{background:var(--navy);color:#fff;left:18px;top:17px;width:26px;height:26px}
+.shell{gap:36px;padding-top:30px}
+.rail ol button{font-size:14.5px;padding:9px 12px;border-radius:8px}
+.rail ol button[aria-current="step"]{box-shadow:inset 3px 0 0 var(--accent);background:var(--surface);color:var(--navy)}
+.rail ol button .tick{color:var(--leaf);font-weight:700}
+.bar i{background:var(--leaf)}
+.main{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 44px 34px;box-shadow:0 1px 2px rgba(15,43,70,.04),0 10px 30px rgba(15,43,70,.06);overflow:hidden}
+.sheetbar{height:6px;margin:0 -44px 30px;background:var(--line);position:relative}
+.sheetbar i{position:absolute;inset:0;background:linear-gradient(90deg,#1F63A8 0 60%,#4FAE4A 60% 82%,#F2C230 82% 100%);clip-path:inset(0 var(--rest,100%) 0 0);transition:clip-path .45s ease}
+.stepno{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--accent)}
+.sec-h{font-weight:700;font-size:27px;letter-spacing:-.01em;color:var(--navy);margin:0 0 8px}
+.sec-intro{font-size:15.5px;margin-bottom:30px}
+.grid{gap:28px 26px}
+.f>label,.f>.lab{font-weight:600;font-size:16px;line-height:1.45;margin-bottom:10px;color:var(--ink)}
+.req{color:var(--flag)}
+.help{font-size:14px;margin:-4px 0 10px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=url],select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:50px;background:#FCFDFE;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:#B9C6D4}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(31,99,168,.14);background:#fff}
+.seg{gap:10px}
+.seg label{min-width:104px;min-height:48px;padding:10px 20px;border:1.5px solid var(--line);border-radius:999px;font-size:15.5px;font-weight:500;background:#fff;transition:background .15s,border-color .15s,color .15s}
+.seg label:hover{border-color:var(--accent)}
+.seg label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.seg input:checked+span{font-weight:600}
+.seg input:checked+span::before{content:"✓";margin-right:7px}
+.sub{font-weight:700;font-size:19px;color:var(--navy);border-top:1px solid var(--line);padding-top:26px;margin:10px 0 -6px}
+.note{border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;font-size:14.5px;color:var(--ink)}
+.note.warn{border-left-color:var(--flag)}
+.stmts{background:var(--paper);border:none;border-left:4px solid var(--navy);border-radius:0 10px 10px 0;padding:16px 20px 16px 38px;gap:10px;font-size:15px;line-height:1.55}
+.checks label{padding:16px 18px;border:1.5px solid var(--line);border-radius:10px;font-weight:500}
+.checks label:has(input:checked){border-color:var(--leaf);background:var(--leaf-soft)}
+.checks input{width:20px;height:20px;accent-color:var(--leaf)}
+.card{border-radius:12px;border:1.5px solid var(--line)}
+.btn{border-radius:10px;min-height:48px;padding:12px 22px;font-weight:600;border:1.5px solid var(--line)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.btn.primary:hover{background:#18568F;filter:none}
+.btn[data-act=saveform]{background:#fff;color:var(--accent);border-color:var(--accent)}
+.btn[data-act=saveform]:hover{background:var(--accent-soft)}
+.nav{margin-top:40px;padding-top:24px}
+.navmsg{padding:10px 14px;background:var(--leaf-soft);border-radius:8px;color:var(--ink)}
+.rsec{border-radius:12px;border:1.5px solid var(--line)}
+.rhead{background:var(--paper)}
+.rhead h3{font-weight:700;color:var(--navy);font-size:16.5px}
+.rtable tr.rsub th{text-transform:none;letter-spacing:0;font-weight:700;font-size:14px;color:var(--navy)}
+.sendcard{border:none;background:var(--navy);color:#fff;border-radius:16px;padding:28px}
+.sendcard h3{color:#fff;font-weight:700;font-size:22px}
+.sendcard p{color:#C9D6E4}
+.sendcard p b{color:#fff}
+.sendcard .help{color:#F2C230}
+.sendbtn{min-height:72px;border-radius:12px;font-size:17px}
+.sendcard .btn.primary{background:#F2C230;border-color:#F2C230;color:var(--navy)}
+.sendcard .btn.primary:hover{background:#E6B71E}
+.sendcard .btn:not(.primary){background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.sendcard .btn:not(.primary):hover{background:rgba(255,255,255,.08)}
+.sendcard .btn[disabled]{opacity:.45}
+.status{font-size:14.5px;margin-top:12px}
+.mbar .ms{text-transform:none;letter-spacing:0;font-size:13px}
+@media (max-width:860px){
+  .main{padding:0 18px 26px;border-radius:14px;margin-top:10px}
+  .sheetbar{margin:0 -18px 22px}
+  .sec-h{font-size:23px;margin-top:0}
+  .steps{flex-direction:column}
+  .steps li{border-left:none;border-top:1px solid var(--line);padding:12px 14px 12px 52px}
+  .steps li:first-child{border-top:none}
+  .steps li::before{left:14px;top:13px}
+  .logo{height:44px}
+  .hero{padding:24px 16px 6px}
+  .hero .lede{font-size:15.5px}
+}
+@media (max-width:560px){.seg label{min-width:0}.sendcard{padding:22px}}
+.nav{justify-content:flex-start}.nav span{flex:1}
+@media (max-width:860px){.stepno{display:none}.nav{gap:8px}.nav .btn{padding:12px 8px;font-size:15px;white-space:nowrap}.nav .btn[data-go=prev]{flex:.75}.nav .btn[data-act=saveform]{flex:1}.nav .btn.primary{flex:1.7}}
+@media (prefers-reduced-motion:reduce){.sheetbar i,.seg label,input,select,textarea{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <img class="logo" alt="Upright Migration Consultants" src="data:image/png;base64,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">
+  <div class="contact"><span class="addr">Suite 406, Level 4, 2 Queen St, Melbourne VIC 3000<br></span><a href="tel:0396209100">03 9620 9100</a><span class="addr"> · <a href="mailto:info@uprightmigration.com.au">info@uprightmigration.com.au</a></span></div>
+</div></header>
+
+<section class="hero">
+  <h1>Employer questionnaire</h1>
+  <p class="lede">For your standard business sponsorship and subclass 482 and 186 nominations. Questions only appear when they apply to you, and your answers are saved as you go, so you can stop and come back.</p>
+  <p class="greet" id="greet" hidden></p>
+  <ol class="steps">
+    <li><strong>Answer the questions</strong>About 15–20 minutes. Have your ABN and owner details handy.</li>
+    <li><strong>Review and send</strong>Check your answers on the last page, then press Send.</li>
+    <li><strong>Get your copy</strong>We email you a PDF copy of your answers.</li>
+  </ol>
+</section>
+
+<div class="shell">
+  <nav class="rail" aria-label="Questionnaire sections">
+    <div class="mbar"><div class="mt"><div class="ms" id="mstep"></div><div class="mn" id="mname"></div></div><button type="button" id="mtoggle" aria-expanded="false" aria-controls="rail">All steps</button></div>
+    <ol id="rail"></ol>
+    <div class="progress" id="progress"></div>
+    <div class="saved" id="saved"></div>
+  </nav>
+  <main class="main">
+    <div class="sheetbar" aria-hidden="true"><i id="sheetfill"></i></div>
+    <form id="form" novalidate autocomplete="on" onsubmit="return false"></form>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const KEY="um-employer-questionnaire-v1";
+const YN=["Yes","No"];
+const want482=d=>true;
+const want186=d=>true;
+const sbsExpired=d=>false;
+const appsOf=d=>{const a=[];if((d.t_sponsor==="No"&&d.t_la_past!=="Yes")||sbsExpired(d))a.push("sbs");a.push("n482","n186");return a;};
+const sbsLabel=d=>"Standard Business Sponsorship ("+(sbsExpired(d)?"renewal":"new")+")";
+const appLabels=d=>{const a=[];if(has(d,"sbs"))a.push(sbsLabel(d));a.push("Subclass 482 / 186 nomination");return a;};
+const has=(d,a)=>appsOf(d).includes(a);
+const num=v=>v===""||v==null?null:Number(v);
+function fillZeros(){SECTIONS.forEach(sc=>sc.fields.forEach(f=>{if(f.t==="number"&&/^w_/.test(f.k)&&isEmpty(data[f.k]))data[f.k]="0";}));}
+function wfCheck(d){
+  const sum=ks=>ks.reduce((t,k)=>t+(num(d[k])||0),0), filled=ks=>ks.every(k=>num(d[k])!=null);
+  const A=["w_a_prof","w_a_trade","w_a_grad","w_a_appr","w_a_train","w_a_other"],F=["w_f_482","w_f_494","w_f_temp","w_f_student","w_f_whm","w_f_other"];
+  const out=[];
+  if(num(d.w_aus)!=null&&filled(A)&&sum(A)!==num(d.w_aus))out.push(`The Australian employment details add up to ${sum(A)}, but you entered ${num(d.w_aus)} Australian employees.`);
+  if(num(d.w_foreign)!=null&&filled(F)&&sum(F)!==num(d.w_foreign))out.push(`The foreign employment details add up to ${sum(F)}, but you entered ${num(d.w_foreign)} foreign employees.`);
+  return out.join(" ");
+}
+const both=d=>has(d,"n482")&&has(d,"n186");
+const nom=d=>has(d,"n482")||has(d,"n186");
+const for482=(d,it)=>has(d,"n482")&&(!both(d)||it.p_app==="Subclass 482"||it.p_app==="Both");
+const for186=(d,it)=>has(d,"n186")&&(!both(d)||it.p_app==="Subclass 186"||it.p_app==="Both");
+const s186=d=>"Not sure";
+const isTRT=d=>/Transition|Not sure/.test(s186(d));
+const isDE=d=>/Direct|Not sure/.test(s186(d));
+const isAssoc=d=>/^(Director|Shareholder|Sole trader|Partner)/.test(d.c_rel||"");
+const eq=(k,v)=>(d,it)=>(it||d)[k]===v;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- schema ---------- */
+const yx=(k,l)=>[{k,t:"radio",l,req:1,opts:YN},{k:k+"_det",t:"textarea",l:"Please explain",req:1,show:eq(k,"Yes")}];
+const SECTIONS=[
+{id:"apps",title:"Getting started",intro:"This questionnaire covers your subclass 482 and 186 nomination. First, tell us about your sponsorship so we only ask what applies.",fields:[
+ {k:"t_sponsor",t:"radio",l:"Does your business have a Standard Business Sponsorship (SBS)?",req:1,opts:["Yes","No"]},
+ {k:"t_sbs_letter",t:"file",doc:"SBS letter",l:"Please attach your SBS approval (grant) letter or lodgement acknowledgement letter",show:d=>d.t_sponsor==="Yes"},
+ {k:"t_past",t:"radio",l:"Has your business been a standard business sponsor in the past?",req:1,opts:YN,show:eq("t_sponsor","No")},
+ {k:"t_past_letter",t:"file",doc:"Previous SBS letter",l:"Please attach your previous SBS approval (grant) letter or lodgement acknowledgement letter",show:d=>d.t_sponsor==="No"&&d.t_past==="Yes"},
+ {k:"t_la_now",t:"radio",l:"Does your business currently have a Labour Agreement?",req:1,opts:YN},
+ {k:"t_la_now_doc",t:"file",doc:"Current Labour Agreement",l:"Please attach your Labour Agreement approval letter or lodgement acknowledgement letter",show:eq("t_la_now","Yes")},
+ {k:"t_la_past",t:"radio",l:"Has your business previously had a Labour Agreement?",req:1,opts:YN},
+ {k:"t_la_past_doc",t:"file",doc:"Previous Labour Agreement",l:"Please attach your previous Labour Agreement approval letter or lodgement acknowledgement letter",show:eq("t_la_past","Yes")},
+ {k:"t_other_app",t:"radio",l:"Has your business previously lodged a different type of application with the Department of Home Affairs?",req:1,opts:YN},
+ {k:"t_other_app_doc",t:"file",doc:"Other application",l:"Please attach the grant or lodgement acknowledgement letter for that application",show:eq("t_other_app","Yes")},
+ {k:"t_aus",t:"radio",l:"Is your business operating in Australia?",req:1,opts:YN},
+ {k:"t_att",t:"radio",l:"Is your business an approved Australian Trusted Trader?",req:1,opts:YN,tip:'Refer to the <a href="https://www.abf.gov.au/about-us/what-we-do/trustedtrader" target="_blank" rel="noopener">Department\'s website</a> for more information about becoming an Australian Trusted Trader.'},
+ {k:"_result",t:"note",l:d=>"We'll prepare: "+appLabels(d).join(" + ")+". We'll confirm this with you before lodging.",show:d=>!!d.t_sponsor}
+]},
+{id:"contact",title:"Contact person",intro:"The person we should deal with about these applications.",fields:[
+ {k:"c_name",t:"text",l:"Full name",req:1,w:"half"},
+ {k:"c_rel",t:"select",l:"Relationship to the business",req:1,w:"half",opts:["Director","Director and shareholder","Shareholder / owner (not a director)","Sole trader (owner)","Partner","Manager or employee","Accountant or adviser","Other"]},
+ {k:"c_position",t:"text",l:"Position title or relationship",req:1,w:"half",show:d=>!isAssoc(d)},
+ {k:"c_phone",t:"tel",l:"Phone",req:1,w:"half"},
+ {k:"c_email",t:"email",l:"Email",req:1,w:"half"},
+ {k:"c_dob",t:"date",l:"Date of birth",req:1,w:"half",show:isAssoc},
+ {k:"c_status",t:"select",l:"Residency status",w:"half",opts:["Australian citizen","Australian permanent resident","New Zealand citizen","Temporary visa holder","Lives overseas"],show:isAssoc},
+ {k:"c_since",t:"date",l:"Involved in the business since",w:"half",show:isAssoc},
+ {k:"c_auth",t:"radio",l:"Is this person authorised to sign documents for the business?",req:1,opts:YN,show:d=>!isAssoc(d)},
+ {k:"c_sig_name",t:"text",l:"Authorised signatory – full name",req:1,w:"half",show:d=>!isAssoc(d)&&d.c_auth==="No"},
+ {k:"c_sig_pos",t:"text",l:"Authorised signatory – position",req:1,w:"half",show:d=>!isAssoc(d)&&d.c_auth==="No"},
+ {k:"c_sig_email",t:"email",l:"Authorised signatory – email",w:"half",show:d=>!isAssoc(d)&&d.c_auth==="No"},
+ {k:"c_sig_phone",t:"tel",l:"Authorised signatory – phone",w:"half",show:d=>!isAssoc(d)&&d.c_auth==="No"}
+]},
+{id:"business",title:"Business details",intro:"Enter details exactly as they appear on the ABN and ASIC registers.",fields:[
+ {k:"b_legal",t:"text",l:"Legal name of the business",req:1},
+ {k:"b_trading",t:"text",l:"Trading name(s)",h:"Separate multiple names with commas."},
+ {k:"b_abn",t:"text",l:"ABN",req:1,w:"half"},
+ {k:"b_acn",t:"text",l:"ACN (companies and corporate trustees)",w:"half"},
+ {k:"b_entity",t:"select",l:"Business structure",req:1,w:"half",opts:["Incorporated association","Partnership","Proprietary company","Public company","Sole proprietor/Sole trader","Statutory Authority/Government Department","Unincorporated Body","Other"]},
+ {k:"b_entity_other",t:"text",l:"Describe the structure",w:"half",show:eq("b_entity","Other")},
+ {k:"b_trust",t:"radio",l:"Does the business operate as a trust?",req:1,opts:YN},
+ {k:"b_trust_doc",t:"file",doc:"Trust deed",l:"Please attach the trust deed (and any variations)",show:eq("b_trust","Yes")},
+ {k:"b_trustee_other",t:"radio",l:"Is the business the trustee for any other business activities?",req:1,opts:YN},
+ {k:"b_trustee_other_doc",t:"file",doc:"Other trust deed",l:"Please attach the trust deed for the other trust, or its ABN registration details",show:eq("b_trustee_other","Yes")},
+ {k:"b_industry_type",t:"select",l:"Industry type",req:1,opts:["Accommodation and Food Services", "Administrative and Support Services", "Agriculture, Forestry and Fishing", "Arts and Recreation Services", "Construction", "Education and Training", "Electricity, Gas, Water and Waste Services", "Financial and Insurance Services", "Health Care and Social Assistance", "Information Media and Telecommunications", "Manufacturing", "Mining", "Other Services", "Professional, Scientific and Technical Services", "Public Administration and Safety", "Rental, Hiring and Real Estate Services", "Retail Trade", "Transport, Postal and Warehousing", "Wholesale Trade"]},
+ {k:"b_start",t:"date",l:"Date the business started trading in Australia",req:1,w:"half"},
+ {k:"b_address",t:"textarea",l:"Principal place of business",req:1,h:"Street address, suburb, state and postcode."},
+ {k:"b_postal_same",t:"radio",l:"Is the postal address the same?",opts:YN},
+ {k:"b_postal",t:"textarea",l:"Postal address",show:eq("b_postal_same","No")},
+ {k:"b_multi",t:"radio",l:"Does the business operate from more than one location?",opts:YN},
+ {k:"b_sites",t:"textarea",l:"Other locations",h:"Address and what happens at each site.",show:eq("b_multi","Yes")},
+ {k:"b_phone",t:"tel",l:"Business phone",w:"half"},
+ {k:"b_email",t:"email",l:"Business email",w:"half"},
+ {k:"b_online",t:"radio",l:"Does the business have a webpage or a social media presence?",req:1,opts:YN},
+ {k:"b_web",t:"url",l:"Website",w:"half",show:eq("b_online","Yes")},
+ {k:"b_google",t:"url",l:"Google Business page link",w:"half",show:eq("b_online","Yes")},
+ {k:"b_social_links",t:"textarea",l:"Social media pages",h:"Paste the links to your Facebook, Instagram, LinkedIn or other pages.",show:eq("b_online","Yes")},
+ {k:"b_franchise",t:"radio",l:"Is the business part of a franchise?",opts:YN},
+ {k:"b_franchise_name",t:"text",l:"Franchise name",show:eq("b_franchise","Yes")},
+ {k:"b_franchise_suburb",t:"text",l:"Franchise location – suburb",w:"half",show:eq("b_franchise","Yes")},
+ {k:"b_franchise_postcode",t:"text",l:"Franchise location – postcode",w:"half",im:"numeric",show:eq("b_franchise","Yes")},
+ {k:"b_franchise_start",t:"date",l:"Franchise agreement start date",w:"half",show:eq("b_franchise","Yes")},
+ {k:"b_franchise_end",t:"date",l:"Franchise agreement end date",w:"half",show:eq("b_franchise","Yes")},
+ {k:"b_overseas",t:"radio",l:"Does the business, or a related entity, operate outside Australia?",opts:YN},
+ {k:"b_overseas_det",t:"textarea",l:"Overseas operations",show:eq("b_overseas","Yes")}
+]},
+{id:"owners",title:"Owners and associated people",intro:"List every director, owner, partner, shareholder or trustee. The Department checks these people as part of every sponsorship and nomination.",fields:[
+ {k:"_ownn",t:"note",l:d=>(d.c_name||"The contact person")+" is already included as "+(d.c_rel||"").toLowerCase().replace(/ \(.*\)/,"")+" – no need to add them again.",show:isAssoc},
+ {k:"o_more",t:"radio",l:"Are there any other directors, shareholders, owners, partners or trustees?",req:1,opts:YN,show:isAssoc},
+ {k:"owners",t:"repeat",item:"Person",add:"Add another person",min:1,show:d=>!isAssoc(d)||d.o_more==="Yes",fields:[
+  {k:"o_name",t:"text",l:"Full name",req:1,w:"half"},
+  {k:"o_role",t:"select",l:"Role",req:1,w:"half",opts:["Director","Director and shareholder","Shareholder","Owner (sole trader)","Partner","Trustee","Beneficiary","Other"]},
+  {k:"o_dob",t:"date",l:"Date of birth",w:"half"},
+  {k:"o_status",t:"select",l:"Residency status",w:"half",opts:["Australian citizen","Australian permanent resident","New Zealand citizen","Temporary visa holder","Lives overseas"]},
+  {k:"o_since",t:"date",l:"Involved in the business since",w:"half"}]},
+ {k:"a_group",t:"radio",l:"Is the business related to other businesses (same owners, a holding company, or a group)?",opts:YN},
+ {k:"a_group_det",t:"textarea",l:"Related businesses",h:"Name, ABN and relationship for each.",show:eq("a_group","Yes")}
+]},
+{id:"workforce",title:"Workforce",intro:"Count everyone employed in your Australian operations. Please enter a number in every box. Any box left empty is recorded as 0 when you continue. We'll check the numbers against your payroll records.",fields:[
+ {k:"_wf1",t:"sub",l:"Workforce details"},
+ {k:"_wf1n",t:"note",l:"Of the Australian operations of the business, what is the total number of:"},
+ {k:"w_aus",t:"number",l:"Australian employees (Australian citizens and permanent residents)",req:1,w:"half"},
+ {k:"w_foreign",t:"number",l:"Foreign employees (not Australian citizens or permanent residents)",req:1,w:"half"},
+ {k:"_wf2",t:"sub",l:"Australian employment details"},
+ {k:"_wf2n",t:"note",l:"How many Australian citizens or permanent residents does the business employ as:"},
+ {k:"w_a_prof",t:"number",l:"Professionals",req:1,w:"half"},
+ {k:"w_a_trade",t:"number",l:"Tradespersons",req:1,w:"half"},
+ {k:"w_a_grad",t:"number",l:"Recent Australian university graduates with less than 12 months work experience",req:1,w:"half"},
+ {k:"w_a_appr",t:"number",l:"Apprentices employed under a training agreement or contract of training",req:1,w:"half"},
+ {k:"w_a_train",t:"number",l:"Other trainees employed under a training agreement or contract of training",req:1,w:"half"},
+ {k:"w_a_other",t:"number",l:"Other",req:1,w:"half"},
+ {k:"_wf3",t:"sub",l:"Foreign employment details"},
+ {k:"_wf3n",t:"note",l:"Of the foreign employees, how many are:"},
+ {k:"w_f_482",t:"number",l:"Temporary Skill Shortage (482), Skills in Demand (482) and Temporary Work (Skilled) (457) visa holders",req:1,w:"half"},
+ {k:"w_f_494",t:"number",l:"Skilled Employer Sponsored Regional (Provisional) (494) visa holders",req:1,w:"half"},
+ {k:"w_f_temp",t:"number",l:"Other temporary work or temporary activity visa holders",req:1,w:"half"},
+ {k:"w_f_student",t:"number",l:"Overseas students",req:1,w:"half"},
+ {k:"w_f_whm",t:"number",l:"Working holiday makers",req:1,w:"half"},
+ {k:"w_f_other",t:"number",l:"Other",req:1,w:"half"},
+ {k:"_wfcheck",t:"note",warn:1,live:1,l:d=>wfCheck(d)},
+ {k:"_wf4",t:"sub",l:"Other arrangements"},
+ {k:"w_hire",t:"radio",l:"Do you use labour hire or contractors for core work?",opts:YN},
+ {k:"w_hire_det",t:"textarea",l:"Labour hire or contractor arrangements",show:eq("w_hire","Yes")},
+ {k:"_wf_org",t:"sub",l:"Organisation chart"},
+ {k:"w_org",t:"radio",l:"Do you have an organisation chart for the business?",h:"An organisation chart shows each position in the business and who reports to whom. It helps us see where the nominated position sits.",req:1,opts:YN},
+ {k:"w_org_file",t:"upload",l:"Upload your organisation chart",h:"PDF, JPG or PNG, up to 5 MB.",req:1,show:eq("w_org","Yes")},
+ {k:"w_org_pos",t:"textarea",l:"Which position on the chart is the nominated position, and who will it report to?",req:1,show:eq("w_org","Yes")},
+ {k:"w_org_desc",t:"textarea",l:"Please list the positions in your business",h:"For each position, give the job title, the person in it (if filled) and who they report to. Include the position you are nominating.",req:1,show:eq("w_org","No")}
+]},
+{id:"nomination",title:"Nomination details",intro:"A few details about the position you're nominating.",fields:[
+ {k:"n_postcode",t:"text",l:"Enter the postcode where the nominated person will spend most of their working hours.",req:1,w:"half",im:"numeric"},
+ {k:"n_hireout",t:"radio",l:"Is the business nominating the position(s) to recruit or hire out overseas workers to an unrelated business?",req:1,opts:YN},
+ {k:"n_hireout_det",t:"textarea",l:"Please provide details",req:1,h:"Name of the business the worker will be placed with, the arrangement, and where the work will be done.",show:eq("n_hireout","Yes")}
+]},
+{id:"compliance",title:"Sponsorship history and compliance",intro:"Answer honestly. A “yes” is not automatically a problem, but the Department must be told, and we need to know now so we can plan around it.",show:d=>has(d,"sbs"),fields:[
+ {k:"_h_instr",t:"instr",l:"Please read below and answer Yes or No.",h:"Answer each question. If you answer Yes, a box will appear so you can explain."},
+ {k:"h_noms",t:"radio",l:"Has the business nominated overseas workers before?",req:1,opts:YN},
+ {k:"h_noms_det",t:"textarea",l:"Please explain your Yes answer",req:1,h:"Number of workers, occupations, visa types, and whether each is still employed.",show:eq("h_noms","Yes")},
+ {k:"h_refused",t:"radio",l:"Has any sponsorship, nomination or labour agreement of the business ever been refused, withdrawn or cancelled?",req:1,opts:YN},
+ {k:"h_refused_det",t:"textarea",l:"Please explain your Yes answer",req:1,show:eq("h_refused","Yes")},
+ {k:"h_sanction",t:"radio",l:"Has the business or any associated person ever been sanctioned, barred, or issued an infringement notice by the Department of Home Affairs?",req:1,opts:YN},
+ {k:"h_sanction_det",t:"textarea",l:"Please explain your Yes answer",req:1,show:eq("h_sanction","Yes")},
+ {k:"h_adverse",t:"radio",l:"Has the business or any associated person been investigated, penalised, prosecuted or found to have breached a law about immigration, workplace relations, work health and safety, tax, superannuation, discrimination or corporations – or become insolvent or bankrupt?",req:1,opts:YN},
+ {k:"h_adverse_det",t:"textarea",l:"Please explain your Yes answer",req:1,h:"Include the agency involved (for example Fair Work Ombudsman, ATO, WorkSafe), dates and outcome.",show:eq("h_adverse","Yes")},
+ {k:"h_debt",t:"radio",l:"Does the business owe any debts to the Commonwealth, such as overdue ATO debts?",req:1,opts:YN},
+ {k:"h_debt_det",t:"textarea",l:"Please explain your Yes answer",req:1,h:"Amount and whether a payment plan is in place.",show:eq("h_debt","Yes")},
+ {k:"h_pay",t:"radio",l:"Has the business or anyone associated with it ever asked for or accepted money or any benefit from a worker in return for sponsorship, nomination or a job?",req:1,opts:YN},
+ {k:"h_pay_warn",t:"note",warn:1,l:"Asking for or receiving a benefit in return for sponsorship is a serious offence under the Migration Act. Please call us before going any further.",show:eq("h_pay","Yes")},
+ {k:"h_pay_det",t:"textarea",l:"Please explain your Yes answer",req:1,show:eq("h_pay","Yes")},
+ {k:"h_other",t:"textarea",l:"Anything else we should know?"}
+]},
+{id:"sbs",title:"Sponsorship declarations",intro:"Questions the Department asks in the standard business sponsorship application. Read each group of statements, then answer once for the group.",show:d=>has(d,"sbs"),fields:[
+ {k:"_sbs2",t:"sub",l:"Business information"},
+ {k:"sbs_positions",t:"text",l:"If sponsorship is approved, how many positions does the business intend to nominate in the next five years?",req:1,w:"half"},
+ {k:"_sbs3",t:"sub",l:"Costs associated with sponsorship and nomination"},
+ {k:"_sbs_costs_list",t:"list",ask:"Please read below and answer Yes or No.",asksub:"Read all nine questions under the three headings below, then answer one question for the whole group.",l:"Costs associated with becoming an approved sponsor",items:["Has the applicant taken any action, or sought to take any action, to transfer some or all of the costs associated with the business becoming an approved sponsor, to another person (including registered migration agent/legal practitioner costs)?", "Has the applicant taken any action, or sought to take any action, that would result in another person paying some or all of the costs associated with the business becoming an approved sponsor (including registered migration agent/legal practitioner costs)?", "Has the applicant recovered, or sought to recover, from another person, some or all of the costs associated with the business becoming an approved sponsor (including registered migration agent/legal practitioner costs)?"]},
+ {k:"_sbs_costs_list2",t:"list",l:"Costs associated with nominating a position",numbered:1,items:["Has the applicant taken any action, or sought to take any action, to transfer some or all of the costs associated with the business nominating a position, to another person (including registered migration agent/legal practitioner costs)?", "Has the applicant taken any action, or sought to take any action, that would result in another person paying some or all of the costs associated with the business nominating a position (including registered migration agent/legal practitioner costs)?", "Has the applicant recovered, or sought to recover, from another person, some or all of the costs associated with the business nominating a position (including registered migration agent/legal practitioner costs)?"]},
+ {k:"_sbs_costs_list3",t:"list",l:"Costs associated with recruitment",numbered:1,items:["Has the applicant taken any action, or sought to take any action, to transfer some or all of the costs associated with the business recruiting a non-citizen for the purposes of nominating them to fill a position in the business, to another person (including registered migration agent/legal practitioner costs)?", "Has the applicant taken any action, or sought to take any action, that would result in another person paying some or all of the costs associated with the business recruiting a non-citizen for the purposes of nominating them to fill a position in the business (including registered migration agent/legal practitioner costs)?", "Has the applicant recovered, or sought to recover, from another person, some or all of the costs that relate to the business recruiting a non-citizen for the purposes of nominating them to fill a position in the business (including registered migration agent/legal practitioner costs)?"]},
+ {k:"sbs_costs",t:"radio",l:"Has the applicant done, or sought to do, any of the above?",req:1,opts:YN},
+ {k:"sbs_costs_det",t:"textarea",l:"Please explain your Yes answer",req:1,show:eq("sbs_costs","Yes")},
+ {k:"_sbs4",t:"sub",l:"Commitments and obligations"},
+ {k:"_sbs_obl_list",t:"list",ask:"Please read below and answer Yes or No.",asksub:"Read all three statements, then answer one question for the whole group.",items:["The applicant understands that they must be willing and able to meet the obligations in relation to Standard Business Sponsors.", "The applicant attests that they have a strong record of, or a demonstrated commitment to employing local labour.", "The applicant declares they will not engage in discriminatory recruitment practices."]},
+ {k:"sbs_o_all",t:"radio",l:"Does the applicant agree with all of the statements above?",req:1,opts:YN},
+ {k:"sbs_o_det",t:"textarea",l:"Please explain why you answered No",req:1,show:eq("sbs_o_all","No")},
+ {k:"_sbs5",t:"sub",l:"Applicant declarations"},
+ {k:"_sbs_dec_list",t:"list",ask:"Please read below and answer Yes or No.",asksub:"Read all five statements, then answer one question for the whole group.",items:["The business has provided complete and correct information in every detail of this form and any attachments.", "The business will tell the Department in writing immediately of any change in circumstances (including change of address) or any change to information given in or with the application while it is being considered.", "The business has read the Privacy Notice (Form 1442i).", "The business understands the Department may collect, use and disclose the applicant's personal information (including biometric and other sensitive information) as outlined in the Privacy Notice (Form 1442i).", "The business has read and understands the sponsorship obligations and other sponsorship requirements, and understands it is bound by them for all primary and secondary persons it agrees in writing to sponsor."]},
+ {k:"sbs_d_all",t:"radio",l:"Does the business agree with all of the statements above?",req:1,opts:YN},
+ {k:"sbs_d_det",t:"textarea",l:"Please explain why you answered No",req:1,show:eq("sbs_d_all","No")}
+]},
+{id:"declare",title:"Declaration",intro:"To be completed by the authorised signatory.",fields:[
+ ...yx("d_adverse","Is there any adverse information to declare about the applicant or a person associated with the applicant, including any information relating to the contravention of Australian laws, insolvency, sponsorship breaches and/or other circumstances which might reasonably be considered adverse information? This information might be historical or current."),
+ {k:"_decl_list",t:"list",l:"I confirm that:",items:["The information in this questionnaire is true, correct and complete.", "I am authorised to give this information on behalf of the business.", "The business has not asked for or accepted, and will not ask for or accept, any payment or benefit in return for sponsorship, nomination or employment.", "The business does not engage in discriminatory recruitment practices and will comply with its sponsorship obligations.", "I consent to Upright Migration Consultants using this information to prepare and lodge the applications, and to contacting third parties to verify it."]},
+ {k:"decl_all",t:"checks",l:"Confirmation",req:1,opts:["I confirm all of the statements above."]},
+ {k:"d_name",t:"text",l:"Full name",req:1,w:"half"},
+ {k:"d_pos",t:"text",l:"Position",req:1,w:"half"},
+ {k:"d_date",t:"date",l:"Date",req:1,w:"half"},
+ {k:"d_sign",t:"text",l:"Type your full name as your signature",req:1,w:"half"}
+]},
+{id:"docs",title:"Upload documents",intro:"Optional. If you have documents that support your answers – for example your SBS or Labour Agreement approval letter, a trust deed, or ASIC and ABN records – you can upload them here. They'll be attached to your form and emailed to us and to you when you send it.",fields:[
+ {k:"u_want",t:"radio",l:"Would you like to upload any documents?",req:1,opts:YN},
+ {k:"u_files",t:"upload",l:"Your documents",req:1,h:"PDF, JPG or PNG, up to 5 MB each and 18 MB in total.",show:eq("u_want","Yes")}
+]}
+];
+
+/* ---------- mode ---------- */
+const GAS=typeof google!=="undefined"&&!!(google.script&&google.script.run);
+const SEND_ENDPOINT="https://script.google.com/macros/s/AKfycbx4BZ9OEEeHa3zuho8IoAnjqSVzr29oyGlGVyWyGU5b6VaTaCWQbYGuq-zmGsIlOXD6/exec";
+const SITE_MODE=GAS||/(^|\.)(uprightmigration\.com\.au|netlify\.app)$/i.test(location.hostname);
+const LIVE_FORM="https://script.google.com/macros/s/AKfycbx4BZ9OEEeHa3zuho8IoAnjqSVzr29oyGlGVyWyGU5b6VaTaCWQbYGuq-zmGsIlOXD6/exec";
+if(!SITE_MODE){const h=document.querySelector(".hero");if(h){const d=document.createElement("div");d.className="note warn";d.style.cssText="margin-top:18px;max-width:900px";d.innerHTML='This is a preview copy of the questionnaire and can\'t send your answers. Please use the <a href="'+LIVE_FORM+'" target="_blank" rel="noopener"><b>current questionnaire</b></a> from the button in our email.';h.appendChild(d);}}
+/* ---------- state ---------- */
+let TOKEN="";try{TOKEN=(new URLSearchParams(location.search).get("t")||"").replace(/[^A-Za-z0-9]/g,"").slice(0,40);}catch(e){}
+const LSK=()=>KEY+(TOKEN?":"+TOKEN:"");
+const REMOTE=SITE_MODE&&!GAS;
+let data={};
+try{const s=localStorage.getItem(LSK());if(s)data=JSON.parse(s)||{};}catch(e){data={};}
+let cur=0, reviewing=false, touched=false;
+const files={};const UP={};const upOf=k=>(UP[k]=UP[k]||[]);const UPLOAD_KEYS=[];SECTIONS.forEach(sc=>sc.fields.forEach(f=>{if(f.t==="upload")UPLOAD_KEYS.push(f.k);}));const allUploads=()=>{const out=[];SECTIONS.forEach(sc=>{if(sc.show&&!sc.show(data))return;sc.fields.forEach(f=>{if(f.t==="upload"&&isVis(f))upOf(f.k).forEach(u=>out.push(u));});});return out;};const fmtSize=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";const FILE_KEYS=[];SECTIONS.forEach(sc=>sc.fields.forEach(f=>{if(f.t==="file")FILE_KEYS.push(f.k);}));FILE_KEYS.forEach(k=>delete data[k]);UPLOAD_KEYS.forEach(k=>delete data[k]);
+try{const c=(window.__CID||new URLSearchParams(location.search).get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);if(c&&data.__cid!==c){data.__cid=c;localStorage.setItem(LSK(),JSON.stringify(data));}}catch(e){}
+const form=document.getElementById("form");
+
+function visibleSections(){return SECTIONS.filter(s=>!s.show||s.show(data));}
+function getPath(p){let o=data;for(const k of p){if(o==null)return undefined;o=o[k];}return o;}
+function setPath(p,v){let o=data;for(let i=0;i<p.length-1;i++){const k=p[i];if(o[k]==null)o[k]=typeof p[i+1]==="number"?[]:{};o=o[k];}o[p[p.length-1]]=v;}
+function scopeOf(p){return p.length?getPath(p):data;}
+function isVis(f,scope){return !f.show||f.show(data,scope||data);}
+function isEmpty(v){return v==null||v===""||(Array.isArray(v)&&v.length===0);}
+function ensureMin(f,base){const p=[...base,f.k];let arr=getPath(p);if(!Array.isArray(arr)){arr=[];setPath(p,arr);}while(arr.length<(f.min||0))arr.push({});return arr;}
+
+/* ---------- server: drafts, prefill, resume links ---------- */
+async function api(action,payload){
+  const r=await fetch(SEND_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action},payload)),credentials:"omit",redirect:"follow"});
+  const txt=await r.text();let j={};try{j=JSON.parse(txt);}catch(_){}
+  if(!r.ok||!j.ok)throw new Error(j.message||("server error "+r.status));
+  return j;
+}
+let PREFILL={};
+/* session details for the Activity Log */
+const SESSION=(()=>{try{let v=sessionStorage.getItem("umc-sid");if(!v){const a=new Uint8Array(16);crypto.getRandomValues(a);v=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");sessionStorage.setItem("umc-sid",v);}return v;}catch(e){const a=new Uint8Array(16);crypto.getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,"0")).join("");}})();
+const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){return "";}})();
+let IP="";
+const ipReady=REMOTE?fetch("https://api.ipify.org?format=json",{credentials:"omit"}).then(r=>r.json()).then(j=>{IP=String(j.ip||"");}).catch(()=>{}):Promise.resolve();
+const META=()=>({ip:IP,sid:SESSION,ua:navigator.userAgent.slice(0,400),tz:TZ});
+function cleanData(){const c=Object.assign({},data);FILE_KEYS.forEach(k=>delete c[k]);UPLOAD_KEYS.forEach(k=>delete c[k]);return c;}
+async function saveServer(notify){
+  if(!REMOTE)return {ok:true,local:true};
+  const email=data.c_email||PREFILL.email||"";
+  const r=await api("save",{...META(),t:TOKEN,section:(visibleSections()[cur]||{}).title||"",data:cleanData(),cid:data.__cid||"",email,name:data.c_name||PREFILL.contactName||"",business:data.b_legal||data.b_trading||PREFILL.business||"",notify:!!notify});
+  if(r.t&&r.t!==TOKEN){
+    const old=LSK();TOKEN=r.t;
+    try{localStorage.setItem(LSK(),JSON.stringify(cleanData()));localStorage.removeItem(old);}catch(e){}
+    try{const u=new URL(location.href);u.searchParams.set("t",TOKEN);u.searchParams.delete("c");history.replaceState(null,"",u.toString());}catch(e){}
+  }
+  return r;
+}
+async function boot(){
+  if(!REMOTE||!TOKEN){render();if(Object.keys(data).length)stamp("Answers restored from this browser");return;}
+  stamp("Loading your saved answers…");
+  try{
+    await Promise.race([ipReady,new Promise(r=>setTimeout(r,1500))]);
+    const r=await api("load",Object.assign({t:TOKEN},META()));
+    PREFILL=r.prefill||{};
+    const pre={c_name:PREFILL.contactName,c_email:PREFILL.email,c_phone:PREFILL.phone,b_legal:PREFILL.legalName,b_trading:PREFILL.tradingName,b_abn:PREFILL.abn,b_address:PREFILL.address};
+    const server=r.data||{};const local=data||{};
+    const base=((local.__ts||0)>(server.__ts||0))?local:server;
+    const merged=Object.assign({},base);
+    Object.keys(pre).forEach(k=>{if(pre[k]&&isEmpty(merged[k]))merged[k]=pre[k];});
+    if(r.cid)merged.__cid=r.cid;
+    data=merged;save();greet();
+    stamp(r.data&&Object.keys(r.data).length?"Your saved answers have been loaded":"Some details have been filled in for you – please check them");
+  }catch(e){stamp("Couldn't load saved answers – you can still continue");}
+  render();
+}
+function greet(){const g=document.getElementById("greet");if(!g)return;const n=String(data.c_name||"").trim().split(/\s+/)[0];if(n&&PREFILL&&PREFILL.contactName){g.textContent=`Welcome, ${n}. We've filled in the details we already have – please check them as you go.`;g.hidden=false;}}
+let saveT;
+function save(){data.__ts=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{try{const c=Object.assign({},data);FILE_KEYS.forEach(k=>delete c[k]);UPLOAD_KEYS.forEach(k=>delete c[k]);localStorage.setItem(LSK(),JSON.stringify(c));stamp("Saved");}catch(e){stamp("Couldn't save in this browser – download a progress file to keep your answers.");}},300);}
+function stamp(t){document.getElementById("saved").textContent=t;}
+
+/* ---------- missing-field check ---------- */
+function missing(fields,base){
+  let out=[];const scope=scopeOf(base);
+  for(const f of fields){
+    if(!isVis(f,scope))continue;
+    if(f.t==="repeat"){const arr=ensureMin(f,base);arr.forEach((_,i)=>{out=out.concat(missing(f.fields,[...base,f.k,i]));});continue;}
+    if(!(f.req||(f.reqSite&&SITE_MODE)))continue;
+    const v=getPath([...base,f.k]);
+    if(f.reqAll){const n=optsOf(f).length;if(!Array.isArray(v)||v.length<n)out.push([...base,f.k].join("."));}
+    else if(isEmpty(v))out.push([...base,f.k].join("."));
+  }
+  return out;
+}
+function optsOf(f){const o=typeof f.opts==="function"?f.opts(data):(f.opts||[]);return o.map(x=>typeof x==="string"?{v:x,l:x}:x);}
+
+/* ---------- render ---------- */
+function fieldHTML(f,base,scope,miss){
+  if(!isVis(f,scope))return "";
+  const p=[...base,f.k], id="f_"+p.join("_"), path=esc(JSON.stringify(p));
+  const cls="f"+(f.w==="half"?" half":"")+(touched&&miss.has(p.join("."))?" invalid":"");
+  const req=((f.req||(f.reqSite&&SITE_MODE))?'<span class="req" aria-hidden="true">*</span>':"")+(f.tip?`<button type="button" class="qtip" data-tip="${id}_tip" aria-expanded="false" aria-controls="${id}_tip" aria-label="More information">?</button>`:"");
+  const tipBox=f.tip?`<p class="tipbox" id="${id}_tip" hidden>${f.tip}</p>`:"";
+  const help=f.h?`<p class="help" id="${id}_h">${esc(f.h)}</p>`:"";
+  const v=getPath(p);
+  const err=`<span class="err">${f.reqAll?"Please tick every statement.":"This answer is needed."}</span>`;
+  switch(f.t){
+    case "sub":return `<h3 class="sub">${esc(f.l)}</h3>`;
+    case "note":{const t=typeof f.l==="function"?f.l(data):f.l;if(f.live)return `<p class="note${f.warn?" warn":""}" id="live_${f.k}"${t?"":" hidden"}>${esc(t)}</p>`;return `<p class="note${f.warn?" warn":""}">${esc(t)}</p>`;}
+    case "upload":{
+      const ups=upOf(f.k);const list=ups.map((u,i)=>`<li><span class="un">${esc(u.name)}</span><small>${fmtSize(u.size)}</small><button type="button" class="btn link" data-rmup="${f.k}:${i}">Remove</button></li>`).join("");
+      return `<div class="${cls}"><span class="lab">${esc(f.l)}${req}</span>${help}<label class="uploadbox"><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,application/pdf,image/*" data-upload="${f.k}"><span class="ub-t">${ups.length?"Add more documents":"Choose documents"}</span><span class="ub-s">Tap to select files from your device</span></label>${list?`<ul class="uplist">${list}</ul>`:""}<span class="err">Choose at least one file, or answer No above.</span></div>`;}
+    case "instr":return `<div class="f"><div class="ask"><strong>${esc(f.l)}</strong>${f.h?`<span>${esc(f.h)}</span>`:""}</div></div>`;
+    case "list":return `<div class="f">${f.ask?`<div class="ask"><strong>${esc(f.ask)}</strong>${f.asksub?`<span>${esc(f.asksub)}</span>`:""}</div>`:""}${f.l?`<span class="lab">${esc(f.l)}</span>`:""}<${f.ask||f.numbered?"ol":"ul"} class="stmts${f.ask||f.numbered?" numbered":""}">${f.items.map(x=>`<li>${esc(x)}</li>`).join("")}</${f.ask||f.numbered?"ol":"ul"}></div>`;
+    case "file":{
+      const what=f.l.replace(/^Please attach /i,"");
+      return `<div class="f"><p class="note">Please email ${esc(what)} to <a href="mailto:work@uprightmigration.com.au">work@uprightmigration.com.au</a>, with your business name in the subject line.</p></div>`;}
+    case "textarea":return `<div class="${cls}"><label for="${id}">${esc(f.l)}${req}</label>${help}<textarea id="${id}" data-path="${path}" ${f.h?`aria-describedby="${id}_h"`:""}>${esc(v)}</textarea>${err}</div>`;
+    case "select":return `<div class="${cls}"><label for="${id}">${esc(f.l)}${req}</label>${help}<select id="${id}" data-path="${path}" data-ctl="1"><option value="">Select…</option>${optsOf(f).map(o=>`<option${o.v===v?" selected":""} value="${esc(o.v)}">${esc(o.l)}</option>`).join("")}</select>${err}</div>`;
+    case "radio":return `<div class="${cls}" role="radiogroup" aria-labelledby="${id}_l"><span class="lab" id="${id}_l">${esc(f.l)}${req}</span>${tipBox}${help}<div class="seg">${optsOf(f).map((o,i)=>`<label><input type="radio" name="${id}" value="${esc(o.v)}" data-path="${path}" data-ctl="1"${o.v===v?" checked":""}><span>${esc(o.l)}</span></label>`).join("")}</div>${err}</div>`;
+    case "checks":{const arr=Array.isArray(v)?v:[];return `<div class="${cls}"><span class="lab">${esc(f.l)}${req}</span>${help}<div class="checks">${optsOf(f).map(o=>`<label><input type="checkbox" value="${esc(o.v)}" data-path="${path}" data-ctl="1" data-multi="1"${arr.includes(o.v)?" checked":""}><span>${esc(o.l)}${o.d?`<small>${esc(o.d)}</small>`:""}</span></label>`).join("")}</div>${err}</div>`;}
+    case "repeat":{
+      const arr=ensureMin(f,base);
+      const cards=arr.map((it,i)=>{
+        const ip=[...base,f.k,i];const t=f.titleKey&&it[f.titleKey]?` – ${esc(it[f.titleKey])}`:"";
+        const rm=arr.length>(f.min||0)?`<button type="button" class="btn link" data-rm="${esc(JSON.stringify(ip))}">Remove</button>`:"";
+        return `<div class="card"><div class="card-h"><strong>${esc(f.item)} ${i+1}${t}</strong>${rm}</div><div class="grid">${f.fields.map(sf=>fieldHTML(sf,ip,it,miss)).join("")}</div></div>`;
+      }).join("");
+      return `<div class="rep">${cards}<button type="button" class="btn add" data-add="${path}">${esc(f.add)}</button></div>`;
+    }
+    default:{const ty=f.t==="number"?"number":f.t;return `<div class="${cls}"><label for="${id}">${esc(f.l)}${req}</label>${help}<input id="${id}" type="${ty}" data-path="${path}" value="${esc(v)}"${f.im?` inputmode="${f.im}"`:""}${ty==="number"?' min="0"':""} ${f.h?`aria-describedby="${id}_h"`:""}>${err}</div>`;}
+  }
+}
+
+function render(focusPath){
+  const secs=visibleSections();
+  if(cur>=secs.length)cur=secs.length-1;
+  renderRail(secs);
+  if(reviewing){renderReview(secs);return;}
+  const s=secs[cur];const miss=new Set(missing(s.fields,[]));
+  form.innerHTML=`<p class="stepno">Step ${cur+1} of ${secs.length+1}</p><h2 class="sec-h">${esc(s.title)}</h2><p class="sec-intro">${esc(s.intro||"")}</p><div class="grid">${s.fields.map(f=>fieldHTML(f,[],data,miss)).join("")}</div>
+  <p class="navmsg" id="navmsg" role="status"></p>
+  <div class="nav"><button type="button" class="btn" data-go="prev"${cur===0?" hidden":""}>Back</button><span></span>${REMOTE?`<button type="button" class="btn" data-act="saveform">Save form</button>`:""}<button type="button" class="btn primary" data-go="next">${cur===secs.length-1?"Save and review your answers":"Save and continue"}</button></div>`;
+  if(focusPath){const el=form.querySelector(`[data-path='${CSS.escape(focusPath)}']${focusPath.val!=null?"":""}`);if(el)el.focus({preventScroll:true});}
+}
+
+function renderRail(secs){
+  let done=0;
+  document.getElementById("rail").innerHTML=secs.map((s,i)=>{const m=missing(s.fields,[]).length;if(!m)done++;
+    const mark=m?(touched?`<span class="miss">${m} to do</span>`:""):`<span class="tick" aria-label="complete">✓</span>`;
+    return `<li><button type="button" data-sec="${i}"${!reviewing&&i===cur?' aria-current="step"':""}>${esc(s.title)}${mark}</button></li>`;}).join("")+
+    `<li><button type="button" data-sec="review"${reviewing?' aria-current="step"':""}>Review and send</button></li>`;
+  const pct=Math.round(done/secs.length*100);
+  {const sf=document.getElementById("sheetfill");if(sf)sf.style.setProperty("--rest",(100-(reviewing?100:Math.round(done/secs.length*100)))+"%");}
+  document.getElementById("progress").innerHTML=`<span class="ptxt">${done} of ${secs.length} sections complete</span><div class="bar"><i style="width:${pct}%"></i></div>`;
+  document.getElementById("mstep").textContent=reviewing?"Last step":`Step ${cur+1} of ${secs.length+1}`;
+  document.getElementById("mname").textContent=reviewing?"Review and send":secs[cur].title;
+}
+
+function reviewRows(fields,base){
+  let h="";const scope=scopeOf(base);
+  for(const f of fields){
+    if(!isVis(f,scope)||(f.t==="note"||f.t==="instr")||f.t==="file")continue;
+    if(f.t==="sub"){h+=`<tr class="rsub"><th colspan="2">${esc(f.l)}</th></tr>`;continue;}
+    if(f.t==="list"){h+=`<tr><td colspan="2" class="rlist">${f.l?esc(f.l)+"<br>":""}${f.items.map(x=>"• "+esc(x)).join("<br>")}</td></tr>`;continue;}
+    if(f.t==="repeat"){ensureMin(f,base).forEach((it,i)=>{h+=`<tr class="rsub"><th colspan="2">${esc(f.item)} ${i+1}</th></tr>`+reviewRows(f.fields,[...base,f.k,i]);});continue;}
+    const v=fmt(f,getPath([...base,f.k]));
+    const val=Array.isArray(v)?v.map(esc).join("<br>"):(v===""?`<span class="rblank">Not answered</span>`:esc(v).replace(/\n/g,"<br>"));
+    h+=`<tr><td class="rq">${esc(f.l)}</td><td>${val}</td></tr>`;
+  }
+  return h;
+}
+function renderReview(secs){
+  touched=true;fillZeros();save();
+  const total=secs.reduce((a,s)=>a+missing(s.fields,[]).length,0);
+  const need=secs.map((s,i)=>{const m=missing(s.fields,[]).length;return m?`<li><span>${esc(s.title)}</span><button type="button" class="btn link" data-sec="${i}" style="color:var(--flag)">${m} answer${m>1?"s":""} needed</button></li>`:"";}).join("");
+  const review=secs.map((s,i)=>`<section class="rsec"><div class="rhead"><h3>${esc(s.title)}</h3><button type="button" class="btn link" data-sec="${i}">Edit</button></div><div class="rtable"><table>${reviewRows(s.fields,[])}</table></div></section>`).join("");
+  const sendBlock=SITE_MODE?`<div class="sendcard${sentOk?" done":""}">
+      <h3>Send your Response Form</h3>
+      <p>Your answers go straight to Upright Migration as a PDF${data.c_email?`, and we'll email a copy to <b>${esc(data.c_email)}</b>`:""}.</p>
+      <div class="sendbtns one">
+        <button type="button" class="btn primary sendbtn" data-act="send" data-mode="both"${sentOk||total?" disabled":""}><span class="sb-t">${sentOk?"Sent ✓":"Send and download a copy"}</span><span class="sb-s">Your answers go to Upright Migration, and a copy downloads to this device</span></button>
+      </div>
+      ${total?`<p class="help" style="margin-top:12px">Complete the required answers listed above to send.</p>`:""}
+    </div>`
+    :`<div class="finish"><div class="fstep${pdfDone?" done":""}" data-n="1"><h3>Download your PDF</h3><p>This is your copy of the completed questionnaire.</p><button type="button" class="btn primary" data-act="pdf">Download PDF</button></div></div>`;
+  form.innerHTML=`<p class="stepno">Last step</p><h2 class="sec-h">Review your answers</h2>
+  <p class="sec-intro">${total?`There ${total>1?"are":"is"} ${total} required answer${total>1?"s":""} still to complete – tap a section below to finish it.`:"Please check your answers below. Use Edit to change anything, then send your form at the bottom of the page."}</p>
+  ${total?`<ul class="review-list">${need}</ul>`:""}
+  ${review}
+  ${sendBlock}
+  <p class="status" id="status" role="status"></p>
+  <div class="nav"><button type="button" class="btn" data-sec="${secs.length-1}">Back</button><span></span></div>`;
+}
+let pdfDone=false;
+
+/* ---------- events ---------- */
+form.addEventListener("input",e=>{
+  const el=e.target;if(!el.dataset.path||el.dataset.ctl)return;
+  const p=JSON.parse(el.dataset.path);setPath(p,el.value);save();
+  const lv=document.getElementById("live__wfcheck");if(lv&&/^w_/.test(p[0])){const t=wfCheck(data);lv.textContent=t;lv.hidden=!t;}
+  if(touched){const f=el.closest(".f");if(f&&el.value)f.classList.remove("invalid");renderRail(visibleSections());}
+  if(el.dataset.path.includes('"p_title"')){const h=el.closest(".card").querySelector(".card-h strong");const n=h.textContent.match(/^Position \d+/);if(n)h.textContent=n[0]+(el.value?" – "+el.value:"");}
+});
+form.addEventListener("change",e=>{
+  if(e.target.name==="sendmode"){sendMode=e.target.value;return;}
+  if(e.target.dataset&&e.target.dataset.upload){
+    const uk=e.target.dataset.upload;const uploads=upOf(uk);const bad=[];let tot=allUploads().reduce((a,u)=>a+u.size,0);
+    for(const f of e.target.files||[]){
+      if(f.size>5*1024*1024){bad.push(f.name+" is larger than 5 MB");continue;}
+      if(tot+f.size>18*1024*1024){bad.push(f.name+" would take the total over 18 MB");continue;}
+      if(uploads.length>=10){bad.push("You can upload up to 10 documents");break;}
+      uploads.push(f);tot+=f.size;
+    }
+    if(bad.length)alert(bad.join("\n"));
+    data[uk]=uploads.map(u=>u.name);if(!uploads.length)delete data[uk];save();const y=window.scrollY;render();window.scrollTo(0,y);return;
+  }
+  if(e.target.dataset&&e.target.dataset.file){
+    const p=JSON.parse(e.target.dataset.path),f=e.target.files&&e.target.files[0];
+    if(f&&f.size>5*1024*1024){alert("That file is larger than 5 MB. Please choose a smaller file or a photo.");e.target.value="";return;}
+    if(f){files[p[0]]=f;data[p[0]]=f.name;}else{delete files[p[0]];delete data[p[0]];}
+    const y=window.scrollY;render();window.scrollTo(0,y);return;
+  }
+  const el=e.target;if(!el.dataset||!el.dataset.ctl)return;
+  const p=JSON.parse(el.dataset.path);
+  if(el.dataset.multi){let a=getPath(p);a=Array.isArray(a)?a.slice():[];if(el.checked){if(!a.includes(el.value))a.push(el.value);}else a=a.filter(x=>x!==el.value);setPath(p,a);}
+  else setPath(p,el.value);
+  save();
+  if(el.tagName==="SELECT"){const y=window.scrollY;render();window.scrollTo(0,y);el.blur&&el.blur();return;}
+  const y=window.scrollY;render(el.dataset.path);window.scrollTo(0,y);
+  const again=[...form.querySelectorAll(`[data-path='${CSS.escape(el.dataset.path)}']`)].find(x=>x.value===el.value)||form.querySelector(`[data-path='${CSS.escape(el.dataset.path)}']`);
+  if(again)again.focus({preventScroll:true});
+});
+document.getElementById("mtoggle").addEventListener("click",()=>{const r=document.querySelector(".rail");const o=r.classList.toggle("open");document.getElementById("mtoggle").setAttribute("aria-expanded",o);});
+document.addEventListener("click",e=>{
+  if(e.target.closest("#rail button"))document.querySelector(".rail").classList.remove("open");
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tip){const t=document.getElementById(b.dataset.tip);if(t){t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden);}return;}
+  if(b.dataset.go==="next"){const secs=visibleSections();if(secs[cur]&&secs[cur].id==="workforce"&&!reviewing){fillZeros();}save();if(REMOTE){stamp("Saving…");saveServer(false).then(()=>stamp("Saved")).catch(()=>stamp("Saved on this device – couldn't reach the server"));}if(cur<secs.length-1){cur++;}else{reviewing=true;}render();top();}
+  else if(b.dataset.act==="saveform"){saveForm(b);}
+  else if(b.dataset.rmup!=null){const [rk,ri]=b.dataset.rmup.split(":");const ul=upOf(rk);ul.splice(+ri,1);data[rk]=ul.map(u=>u.name);if(!ul.length)delete data[rk];save();const y=window.scrollY;render();window.scrollTo(0,y);}
+  else if(b.dataset.go==="prev"){cur=Math.max(0,cur-1);render();top();}
+  else if(b.dataset.sec!=null){{const ss=visibleSections();if(!reviewing&&ss[cur]&&ss[cur].id==="workforce")fillZeros();}if(b.dataset.sec==="review"){reviewing=true;}else{reviewing=false;cur=+b.dataset.sec;}render();top();}
+  else if(b.dataset.add){const p=JSON.parse(b.dataset.add);const a=getPath(p)||[];a.push({});setPath(p,a);save();render();const cards=b.parentElement&&form.querySelectorAll(".rep");}
+  else if(b.dataset.rm){const p=JSON.parse(b.dataset.rm);const i=p.pop();const a=getPath(p);if(Array.isArray(a)&&confirmRemove()){a.splice(i,1);save();const y=window.scrollY;render();window.scrollTo(0,y);}}
+  else if(b.dataset.act==="summary")downloadSummary();
+  else if(b.dataset.act==="json")downloadJSON();
+  else if(b.dataset.act==="pdf")downloadPDF();
+  else if(b.dataset.act==="send"){sendMode=b.dataset.mode||"both";sendForm();}
+  else if(b.dataset.act==="text")copyText();
+  else if(b.dataset.act==="clear"){if(window.confirm("Clear every answer in this questionnaire? This can't be undone.")){data={};try{localStorage.removeItem(LSK());}catch(e){}cur=0;reviewing=false;touched=false;render();top();}}
+});
+function confirmRemove(){try{return window.confirm("Remove this entry and its answers?");}catch(e){return true;}}
+function top(){const m=document.querySelector(".shell");const y=m.getBoundingClientRect().top+window.scrollY;if(window.scrollY>y||window.innerWidth<=860)window.scrollTo(0,y);}
+
+/* ---------- output ---------- */
+function fmt(f,v){
+  if(isEmpty(v))return "";
+  if(f.t==="date"&&/^\d{4}-\d{2}-\d{2}$/.test(v)){const[a,b,c]=v.split("-");return `${c}/${b}/${a}`;}
+  if(f.t==="checks"){const o=optsOf(f);return v.map(x=>(o.find(y=>y.v===x)||{l:x}).l);}
+  return v;
+}
+function rowsFor(fields,base){
+  let h="";const scope=scopeOf(base);
+  for(const f of fields){
+    if(!isVis(f,scope)||(f.t==="note"||f.t==="instr"))continue;
+    if(f.t==="sub"){h+=`<tr><th colspan="2" class="sub">${esc(f.l)}</th></tr>`;continue;}
+    if(f.t==="repeat"){const a=ensureMin(f,base);a.forEach((it,i)=>{const t=f.titleKey&&it[f.titleKey]?` – ${esc(it[f.titleKey])}`:"";h+=`<tr><th colspan="2" class="grp">${esc(f.item)} ${i+1}${t}</th></tr>`+rowsFor(f.fields,[...base,f.k,i]);});continue;}
+    const v=fmt(f,getPath([...base,f.k]));
+    const val=Array.isArray(v)?`<ul>${v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:(v===""?`<span class="blank">Not answered</span>`:esc(v).replace(/\n/g,"<br>"));
+    h+=`<tr><td class="q">${esc(f.l)}</td><td>${val}</td></tr>`;
+  }
+  return h;
+}
+function textFor(fields,base,out){
+  const scope=scopeOf(base);
+  for(const f of fields){
+    if(!isVis(f,scope)||(f.t==="note"||f.t==="instr"))continue;
+    if(f.t==="list"){out.push((f.l||"")+"\n"+f.items.map(x=>"  - "+x).join("\n"));continue;}
+    if(f.t==="sub"){out.push("","-- "+f.l+" --");continue;}
+    if(f.t==="repeat"){ensureMin(f,base).forEach((it,i)=>{out.push("",f.item+" "+(i+1)+(f.titleKey&&it[f.titleKey]?" - "+it[f.titleKey]:""));textFor(f.fields,[...base,f.k,i],out);});continue;}
+    const v=fmt(f,getPath([...base,f.k]));
+    out.push(f.l+": "+(Array.isArray(v)?"\n  - "+v.join("\n  - "):(v===""?"(not answered)":v)));
+  }
+}
+function summaryText(){
+  const out=["EMPLOYER QUESTIONNAIRE - Upright Migration Consultants",(data.b_legal||"")+(data.b_abn?" - ABN "+data.b_abn:""),"Prepared "+new Date().toLocaleDateString("en-AU")];
+  visibleSections().forEach((s,i)=>{out.push("","=== "+(i+1)+". "+s.title+" ===");textFor(s.fields,[],out);});
+  return out.join("\n");
+}
+async function copyText(){
+  const box=document.getElementById("textout"),ta=document.getElementById("textarea-out");
+  ta.value=summaryText();box.hidden=false;ta.focus();ta.select();
+  try{await navigator.clipboard.writeText(ta.value);status("Answers copied. Paste them into an email to info@uprightmigration.com.au.");}
+  catch(e){try{document.execCommand("copy");status("Answers selected below – copy them if they weren't copied automatically.");}catch(_){status("Select the text below and copy it.");}}
+}
+function nameBase(){return ((data.b_trading||data.b_legal||"Employer").split(",")[0].trim().replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-")||"Employer");}
+function summaryHTML(){
+  const secs=visibleSections();const today=new Date().toLocaleDateString("en-AU");
+  const body=secs.map((s,i)=>`<h2>${i+1}. ${esc(s.title)}</h2><table>${rowsFor(s.fields,[])}</table>`).join("");
+  return `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Employer questionnaire – ${esc(data.b_legal||"")}</title>
+<style>body{font:14px/1.5 "IBM Plex Sans",-apple-system,"Segoe UI",Arial,sans-serif;color:#1B2330;max-width:860px;margin:32px auto;padding:0 20px}
+header{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #2F6F62;padding-bottom:12px;flex-wrap:wrap}
+.b{font:600 18px Georgia,serif}.c{font-size:12px;color:#5B6573;text-align:right}
+h1{font:600 26px Georgia,serif;margin:22px 0 4px}.meta{color:#5B6573;margin:0 0 18px}
+h2{font:600 17px Georgia,serif;margin:26px 0 8px;page-break-after:avoid}
+table{width:100%;border-collapse:collapse;margin-bottom:6px}td,th{border:1px solid #DCE1E8;padding:7px 10px;vertical-align:top;text-align:left}
+td.q{width:42%;color:#5B6573}th.sub{background:#F5F7F9;font-weight:600}th.grp{background:#E4F0EC;font-weight:600}
+ul{margin:0;padding-left:18px}.blank{color:#A15C12;font-style:italic}tr{page-break-inside:avoid}
+@media print{body{margin:0}}</style></head><body>
+<header><div class="b">Upright Migration Consultants</div><div class="c">Suite 406, Level 4, 2 Queen St, Melbourne VIC 3000<br>03 9620 9100 · info@uprightmigration.com.au</div></header>
+<h1>Employer questionnaire</h1><p class="meta">${esc(data.b_legal||"Business name not entered")}${data.b_abn?" · ABN "+esc(data.b_abn):""} · Downloaded ${today}</p>${body}</body></html>`;
+}
+let dl=null;
+if(window.claude&&typeof window.claude.use==="function"){window.claude.use("downloads").then(x=>{dl=x;}).catch(()=>{});}
+function status(t){const s=document.getElementById("status");if(s)s.textContent=t;}
+async function offer(filename,content){
+  if(!dl){
+    // Normal website: use a standard browser download
+    try{
+      const blob=content instanceof Blob?content:new Blob([content],{type:/\.json$/.test(filename)?"application/json":/\.pdf$/.test(filename)?"application/pdf":"text/html"});
+      const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.rel="noopener";document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},4000);
+      status(`Saved ${filename} – check your Downloads.`);
+      if(/\.pdf$/.test(filename)){pdfDone=true;const f=form.querySelector(".fstep");if(f)f.classList.add("done");}
+    }catch(e){status("The download didn't work on this device. Use “Copy answers as text” under Other options instead.");}
+    return;
+  }
+  try{await dl.save({filename,data:content});status(`Saved ${filename}.`);if(/\.pdf$/.test(filename)){pdfDone=true;const f=form.querySelector(".fstep");if(f)f.classList.add("done");}}
+  catch(e){const c=e&&e.code;if(c==="declined")status("Download cancelled.");else if(c==="rate_limited")status("A download prompt is already open – finish that one first.");else status("That download couldn't be saved here. Try again, or use your browser's Print to save a PDF.");}
+}
+const LOGO="data:image/png;base64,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";
+const pdfTxt=t=>String(t==null?"":t).replace(/[\u2013\u2014]/g,"-").replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2026/g,"...").replace(/[^\x09\x0A\x0D\x20-\xFF]/g,"");
+function pdfRows(fields,base,body){
+  const scope=scopeOf(base);
+  for(const f of fields){
+    if(!isVis(f,scope)||(f.t==="note"||f.t==="instr"))continue;
+    if(f.t==="list"){body.push([{content:pdfTxt((f.l?f.l+"\n":"")+f.items.map(x=>"- "+x).join("\n")),colSpan:2,styles:{textColor:[91,101,115]}}]);continue;}
+    if(f.t==="sub"){body.push([{content:pdfTxt(f.l),colSpan:2,styles:{fillColor:[240,244,249],fontStyle:"bold",textColor:[27,35,48]}}]);continue;}
+    if(f.t==="repeat"){ensureMin(f,base).forEach((it,i)=>{body.push([{content:pdfTxt(f.item+" "+(i+1)+(f.titleKey&&it[f.titleKey]?" - "+it[f.titleKey]:"")),colSpan:2,styles:{fillColor:[232,241,250],fontStyle:"bold",textColor:[31,99,168]}}]);pdfRows(f.fields,[...base,f.k,i],body);});continue;}
+    const v=fmt(f,getPath([...base,f.k]));
+    if(v===""||(Array.isArray(v)&&!v.length))body.push([pdfTxt(f.l),{content:"Not answered",styles:{textColor:[161,92,18],fontStyle:"italic"}}]);
+    else body.push([pdfTxt(f.l),pdfTxt(Array.isArray(v)?v.map(x=>"- "+x).join("\n"):v)]);
+  }
+}
+function pdfName(){const r=(data.__cid||"").replace(/[^A-Za-z0-9]/g,"");const b=(data.b_legal||data.b_trading||"").replace(/[\\/:*?"<>|]/g,"").trim();return [r,"Employer Questionnaire",b].filter(Boolean).join(" - ")+".pdf";}
+function makePdfBlob(){
+  if(!window.jspdf||!window.jspdf.jsPDF){status("The PDF tool didn't load. Check your internet connection and reload the page – your answers are kept.");return null;}
+  try{
+    const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"pt",format:"a4"});
+    const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+    doc.addImage(LOGO,"PNG",40,28,98,70);
+    doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(27,35,48);doc.text("Employer Questionnaire",W-40,50,{align:"right"});
+    doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(91,101,115);
+    const meta=[pdfTxt(data.b_legal||"")+(data.b_abn?"  |  ABN "+pdfTxt(data.b_abn):""),"Completed "+new Date().toLocaleDateString("en-AU")].filter(x=>x.trim());
+    doc.text(meta,W-40,68,{align:"right"});
+    const ap=appLabels(data).join(" + ");
+    const y0=108;doc.setFillColor(31,99,168);doc.rect(40,y0,(W-80)*.6,3,"F");doc.setFillColor(79,174,74);doc.rect(40+(W-80)*.6,y0,(W-80)*.22,3,"F");doc.setFillColor(242,194,48);doc.rect(40+(W-80)*.82,y0,(W-80)*.18,3,"F");
+    const body=[];if(ap)body.push([{content:"Applications: "+pdfTxt(ap),colSpan:2,styles:{fillColor:[232,241,250],fontStyle:"bold",textColor:[31,99,168]}}]);visibleSections().forEach((sct,i)=>{body.push([{content:(i+1)+". "+pdfTxt(sct.title),colSpan:2,styles:{fillColor:[31,99,168],textColor:255,fontStyle:"bold",fontSize:10.5}}]);pdfRows(sct.fields,[],body);});
+    doc.autoTable({startY:124,body,theme:"grid",styles:{font:"helvetica",fontSize:9,cellPadding:5,lineColor:[220,225,232],lineWidth:.5,textColor:[27,35,48],valign:"top"},columnStyles:{0:{cellWidth:215,textColor:[91,101,115]}},margin:{left:40,right:40,top:40,bottom:50}});
+    const n=doc.internal.getNumberOfPages();
+    for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text("Upright Migration Consultants  |  Suite 406, Level 4, 2 Queen St, Melbourne VIC 3000  |  03 9620 9100  |  info@uprightmigration.com.au",40,H-24);doc.text("Page "+i+" of "+n,W-40,H-24,{align:"right"});}
+    return doc.output("blob");
+  }catch(e){status("The PDF couldn't be created. Try again, or use “Copy answers as text”.");return null;}
+}
+async function downloadPDF(){const b=makePdfBlob();if(b)await offer(pdfName(),b);}
+/* ---- website mode: send to Upright Migration ---- */
+let sendMode="both",sending=false,sentOk=false;
+function fireworks(){
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");
+  cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+  document.body.appendChild(cv);const ctx=cv.getContext("2d");
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const size=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);};size();
+  addEventListener("resize",size);
+  const cols=["#1F63A8","#4FAE4A","#F2C230","#3F8FD6","#E8544E","#8E5BD6"];
+  const W=()=>innerWidth,H=()=>innerHeight;
+  const parts=[],rockets=[];let t0=performance.now();
+  const burst=(x,y)=>{const c=cols[Math.floor(Math.random()*cols.length)],n=reduce?24:70;
+    for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.2,sp=2+Math.random()*4.5;
+      parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:Math.random()<.25?"#ffffff":c,r:1.6+Math.random()*1.8});}};
+  const launch=()=>{rockets.push({x:W()*(.15+Math.random()*.7),y:H(),vy:-(9+Math.random()*4),ty:H()*(.15+Math.random()*.3),c:cols[Math.floor(Math.random()*cols.length)]});};
+  const total=reduce?1:7;let launched=0;
+  const timer=setInterval(()=>{if(launched<total){launch();launched++;}else clearInterval(timer);},reduce?0:320);
+  if(reduce)burst(W()/2,H()*.35);
+  (function frame(now){
+    ctx.clearRect(0,0,W(),H());
+    for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y+=r.vy;r.vy*=.985;
+      ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(r.x,r.y,2.4,0,7);ctx.fill();
+      if(r.y<=r.ty||r.vy>-1.5){burst(r.x,r.y);rockets.splice(i,1);}}
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.985;p.vy*=.985;p.life-=.012;
+      if(p.life<=0){parts.splice(i,1);continue;}
+      ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+    ctx.globalAlpha=1;
+    if(now-t0<6000&&(parts.length||rockets.length||launched<total))requestAnimationFrame(frame);
+    else{clearInterval(timer);removeEventListener("resize",size);cv.remove();}
+  })(t0);
+}
+async function saveForm(btn){
+  const m=document.getElementById("navmsg");const say=t=>{if(m){m.textContent=t;}};
+  save();btn.disabled=true;const t0=btn.textContent;btn.textContent="Saving…";
+  try{
+    const r=await saveServer(true);
+    const email=data.c_email||PREFILL.email||"";
+    say(r.emailed?`Saved. We've emailed a link to ${email} so you can finish later.`:(email?"Saved. You can come back to this page any time to finish.":"Saved. Add your email on the Contact person page and we'll email you a link to finish later."));
+  }catch(e){say("Saved on this device, but we couldn't reach our server just now. Please try again.");}
+  finally{btn.disabled=false;btn.textContent=t0;}
+}
+async function sendForm(){
+  if(sending||sentOk)return;
+  const secs=visibleSections();const total=secs.reduce((a,s)=>a+missing(s.fields,[]).length,0);
+  if(total){status("Please complete the required answers listed above before sending.");return;}
+  fillZeros();save();
+  const btns=[...form.querySelectorAll("[data-act=send]")];const btn=form.querySelector(`[data-act=send][data-mode="${sendMode}"]`);
+  const tot=Object.values(files).reduce((a,f)=>a+(f?f.size:0),0);
+  if(tot>18*1024*1024){status("Your attached letters add up to more than 18 MB. Please replace one or more with a smaller file or photo.");return;}
+  const blob=makePdfBlob();if(!blob)return;
+  if(sendMode==="both")offer(pdfName(),blob);
+  sending=true;btns.forEach(x=>x.disabled=true);if(btn){btn.textContent="Sending…";}
+  status("Sending your questionnaire to Upright Migration…");
+  const fd=new FormData();
+  fd.append("pdf",blob,pdfName());fd.append("filename",pdfName());
+  fd.append("client_id",data.__cid||"");fd.append("business",data.b_legal||data.b_trading||"");
+  fd.append("contact_name",data.c_name||"");fd.append("contact_email",data.c_email||"");fd.append("contact_phone",data.c_phone||"");
+  fd.append("applications",appLabels(data).join(" + "));
+  SECTIONS.forEach(sc=>{if(sc.show&&!sc.show(data))return;sc.fields.forEach(f=>{if(f.t==="file"&&files[f.k]&&isVis(f,data)){const fl=files[f.k];fd.append("attachments[]",fl,(f.doc+" - "+fl.name).slice(0,120));}});});fd.append("website","");
+  try{
+    let j={};
+    if(GAS){
+      const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=()=>rej(new Error("couldn't read the PDF"));fr.readAsDataURL(blob);});
+      j=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error((e&&e.message)||"server error"))).submitQuestionnaire({pdfBase64:b64,filename:pdfName(),clientId:data.__cid||"",business:data.b_legal||data.b_trading||"",contactName:data.c_name||"",contactEmail:data.c_email||"",contactPhone:data.c_phone||"",applications:appLabels(data).join(" + ")}));
+      if(!j||!j.ok)throw new Error((j&&j.message)||"server error");
+    }else{
+      const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=()=>rej(new Error("couldn't read the PDF"));fr.readAsDataURL(blob);});
+      const toB64=f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=()=>rej(new Error("couldn't read "+f.name));fr.readAsDataURL(f);});
+      const atts=await Promise.all(allUploads().map(async f=>({name:f.name,type:f.type||"",b64:await toB64(f)})));
+      const payload={attachments:atts,mode:sendMode,...META(),pdfBase64:b64,filename:pdfName(),clientId:data.__cid||"",business:data.b_legal||data.b_trading||"",contactName:data.c_name||"",contactEmail:data.c_email||"",contactPhone:data.c_phone||"",applications:appLabels(data).join(" + "),t:TOKEN};
+      const r=await fetch(SEND_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),credentials:"omit",redirect:"follow"});
+      const txt=await r.text();try{j=JSON.parse(txt);}catch(_){j={};}
+      if(!r.ok||!j.ok)throw new Error(j.message||("server error "+r.status));
+    }
+    sentOk=true;
+    try{fireworks();}catch(_){}
+    btns.forEach(x=>{x.disabled=true;});if(btn){btn.textContent="Sent ✓";}
+    const f=form.querySelector(".fstep[data-n='1']");if(f)f.classList.add("done");
+    const noCopy=/client copy/.test(j.message||"");
+    const nUp=allUploads().length;status(`Thank you – your questionnaire${nUp?` and ${nUp} document${nUp>1?"s":""}`:""} ha${nUp?"ve":"s"} been sent to Upright Migration${j.saved?" and saved to your file":""}${data.c_email&&!noCopy?`. A copy has been emailed to ${data.c_email}`:""}.${sendMode==="both"?" A copy has also been downloaded to this device.":""}`);
+  }catch(e){
+    btns.forEach(x=>x.disabled=false);if(btn){btn.textContent="Try sending again";}
+    status("We couldn't send it just now ("+e.message+"). Please try again. If it keeps failing, download the PDF and email it to info@uprightmigration.com.au.");
+  }finally{sending=false;}
+}
+function downloadSummary(){offer(`${nameBase()}-Employer-Questionnaire.html`,summaryHTML());}
+function downloadJSON(){offer(`${nameBase()}-questionnaire-progress.json`,JSON.stringify({form:"UMC employer questionnaire",version:1,saved:new Date().toISOString(),data},null,2));}
+function loadFile(e){
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);const d=j&&j.data&&typeof j.data==="object"?j.data:null;if(!d)throw 0;data=d;save();cur=0;reviewing=true;render();status("Progress file loaded.");}catch(err){status("That file isn't a questionnaire progress file. Choose the .json file you saved from this form.");}};
+  r.onerror=()=>status("That file couldn't be read. Try choosing it again.");
+  r.readAsText(file);
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
