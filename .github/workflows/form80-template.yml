@@ -15,7 +15,13 @@ jobs:
       - name: Download and compare
         id: cmp
         run: |
-          curl -fsSL -A "Mozilla/5.0" -o new.pdf https://immi.homeaffairs.gov.au/form-listing/forms/80.pdf
+          # Home Affairs sometimes blocks a download for a few minutes (error 403), so try up to 6 times, 2 minutes apart.
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            if curl -fsSL --compressed -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" -H "Accept: application/pdf,*/*" -H "Accept-Language: en-AU,en;q=0.9" -H "Referer: https://immi.homeaffairs.gov.au/form-listing/forms" -o new.pdf https://immi.homeaffairs.gov.au/form-listing/forms/80.pdf; then ok=1; break; fi
+            echo "Try $i failed; waiting 2 minutes"; sleep 120
+          done
+          if [ "$ok" != 1 ]; then echo "::error::Home Affairs refused the Form 80 download 6 times. The form was not checked this week (this is not a change to Form 80)."; exit 1; fi
           qpdf --decrypt new.pdf open.pdf
           old=$(pdftotext -l 1 forms/form80.pdf - | grep -o "Design date [0-9/]*" | head -1 || true)
           new=$(pdftotext open.pdf - | grep -o "(Design date [0-9/]*)" | head -1 || true)
