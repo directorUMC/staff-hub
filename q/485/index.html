@@ -216,9 +216,17 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const AU_STATES=["Australian Capital Territory","New South Wales","Northern Territory","Queensland","South Australia","Tasmania","Victoria","Western Australia"];
 const inAus=d=>d.loc!=="No";
 const hasPartner=d=>d.rel==="Married"||d.rel==="De facto";
-const pInc=d=>hasPartner(d)&&d.p_inaus==="Yes"&&d.p_inc==="Yes";
-const pNon=d=>hasPartner(d)&&(d.p_inaus==="No"||(d.p_inaus==="Yes"&&d.p_inc==="No"));
+const pInc=d=>hasPartner(d)&&d.p_inc==="Yes";
+const pNon=d=>hasPartner(d)&&d.p_inc==="No";
+const DEP_OPTS=["Yes – they are on my current student or 485 visa now","Yes – they were on my student visa on 2 October 2026","Yes – they were on my student or 485 visa within the last 6 months","No","Not sure"];
+const depNo=v=>v==="No"||v==="Not sure";
+const kidsInc=d=>d.kids==="Yes"&&(d.children||[]).some(c=>c&&c.inc==="Yes");
+const anyInc=d=>pInc(d)||kidsInc(d);
+const needCrit=d=>(pInc(d)&&depNo(d.p_dep))||(d.kids==="Yes"&&(d.children||[]).some(c=>c&&c.inc==="Yes"&&depNo(c.dep)&&c.newborn!=="Yes"));
+const critNone=d=>Array.isArray(d.crit)&&d.crit.includes("None of these");
+const cInc=(d,x)=>!!x&&x.inc==="Yes";
 const it=(k,v)=>(d,x)=>!!x&&x[k]===v;
+const LANGS=["Hindi","Punjabi","Gujarati","Nepali","Urdu","Bengali","Tamil","Telugu","Malayalam","Marathi","Sinhalese","Mandarin","Cantonese","Vietnamese","Filipino (Tagalog)","Indonesian","Thai","Korean","Spanish","Portuguese","Arabic","English","Other"];
 const VISAS=["Student visa (subclass 500)","Temporary Graduate visa (subclass 485)","Bridging visa","Visitor visa","Other"];
 const ENG=["Yes – I have the required score","I have a result but I'm not sure it meets the required score","No – I don't have the required score yet","Not needed – I hold a UK, USA, Canadian, NZ or Irish passport"];
 const tenYearsAgo=()=>{const t=new Date();t.setFullYear(t.getFullYear()-10);return t;};
@@ -318,11 +326,13 @@ const SECTIONS=[
  {k:"email",t:"email",l:"Email address",req:1,w:"half",ac:"email",i:"The Department of Home Affairs may use this email to contact you. We will also send your copy of this form here."},
  {k:"mobile",t:"tel",l:"Mobile number",req:1,w:"half",ac:"tel",i:"Your Australian mobile number. It goes in your visa application as your contact number."},
  {k:"loc",t:"radio",l:"Are you in Australia right now?",req:1,opts:YN,i:"The application asks where you are when it is lodged. Most people apply for the 485 while they are in Australia on their student visa."},
- {k:"loc_country",t:"text",l:"Which country are you in?",req:1,w:"half",show:eq("loc","No"),i:"Tell us the country you are in now. We will talk to you about whether you can apply from there."},
+ {k:"loc_country",t:"text",l:"Which country are you in?",req:1,w:"half",show:eq("loc","No"),i:"Tell us the country you are in now. You must be in Australia when we lodge your 485. Our team will contact you."},
+ {k:"_loc_note",t:"note",warn:1,show:eq("loc","No"),l:"You must be in Australia when we lodge your 485 application. Please talk to our team before you travel."},
  {k:"res_country",t:"text",l:"Which country is your usual country of residence?",req:1,w:"half",def:"Australia",i:"The country you normally live in. We've put Australia because most 485 applicants live here – change it if you normally live somewhere else."}
 ]},
 {id:"personal",title:"Personal details",intro:"These questions are about you personally. Your passport and ID documents don't show these answers.",fields:[
  {k:"rel",t:"select",l:"Relationship status",req:1,w:"half",opts:["Never married","Engaged","Married","De facto","Separated","Divorced","Widowed"],i:"Choose your status today. ‘De facto’ means you live with a partner in a genuine relationship but are not married."},
+ {k:"pob",t:"text",l:"Where were you born? (town or city, state or province)",req:1,i:"Your passport may show only the town. The application also needs the state or province, for example “Ludhiana, Punjab”."},
  {k:"on",t:"radio",l:"Have you ever been known by any other name?",req:1,opts:YN,i:"Include a name at birth, a previous married name, a nickname or alias, or a different spelling of your name used on any document."},
  {k:"other_names",t:"repeat",item:"Other name",add:"Add another name",min:1,show:eq("on","Yes"),fields:[
   {k:"fam",t:"text",l:"Family name (surname)",req:1,w:"half",i:"The family name as it was used."},
@@ -335,6 +345,7 @@ const SECTIONS=[
  {k:"nid",t:"radio",l:"Do you have a national identity card from your home country? (e.g. Aadhaar card for Indian nationals)",req:1,opts:YN,def:"Yes",i:"For example an Aadhaar card (India), CNIC (Pakistan), NIC (Sri Lanka) or national ID (Nepal). If Yes, please upload a copy in the documents step."},
  {k:"nid_name",t:"text",l:"Name of the national ID card",req:1,w:"half",show:eq("nid","Yes"),i:"For Indian citizens this is the Aadhaar card. The name of the card, for example Aadhaar, CNIC, NIC or Citizenship Certificate."},
  {k:"nid_no",t:"text",l:"National ID number",req:1,w:"half",show:eq("nid","Yes"),i:"The ID number exactly as it appears on the card, including any spaces or dashes."},
+ {k:"nid_why",t:"text",l:"Why don't you have a national identity card?",req:1,show:eq("nid","No"),i:"For example: my country doesn't issue them, or I haven't applied for one."},
  {k:"oid",t:"radio",l:"Do you have any other identity documents?",req:1,opts:YN,i:"For example a birth certificate or a driver licence. Tick what you have and upload a copy in the documents step."},
  {k:"oid_types",t:"checks",l:"Which ones?",req:1,show:eq("oid","Yes"),opts:["Birth certificate","Driver licence","Other"],i:"Tick every one you have."},
  {k:"oid_other",t:"text",l:"What is the other identity document?",req:1,show:d=>d.oid==="Yes"&&(d.oid_types||[]).includes("Other"),i:"Write the name of the document, for example “Australian proof of age card”."}
@@ -348,7 +359,8 @@ const SECTIONS=[
  {k:"a_post",t:"text",l:"Postcode",req:1,w:"half",im:"numeric",ac:"postal-code",chk:chkPost(d=>inAus(d)?"Australia":d.a_country),i:"The postcode of your home address. Australian postcodes have 4 digits (for example 3000); Indian PIN codes have 6 digits."},
  {k:"a_since",t:"date",l:"When did you move into this address?",req:1,w:"half",chk:chkPast,i:"The exact date you moved in, for example from your lease. This is the start of your address history."},
  {k:"post_same",t:"radio",l:"Is your postal address the same as your home address?",req:1,opts:YN,i:"Your postal address is where letters should go. Choose No if you use a different address or a PO Box for mail."},
- {k:"post_addr",t:"textarea",l:"Postal address",req:1,show:eq("post_same","No"),i:"Full postal address, including suburb, state and postcode."}
+ {k:"post_addr",t:"textarea",l:"Postal address",req:1,show:eq("post_same","No"),i:"Full postal address, including suburb, state and postcode."},
+ {k:"a_intstate",t:"select",l:"Which Australian state or territory do you plan to live in?",req:1,w:"half",opts:AU_STATES,i:"The 485 application asks where you plan to live. Choose your current state if you don't plan to move."}
 ]},
 {id:"addresses",title:"Address history",intro:"",introFn:d=>`The Department needs every home address you have lived at for the last 10 years, or since you turned 16 if that is more recent. This section must be complete, with no gaps between addresses.`,fields:[
  {k:"over16",t:"radio",l:d=>`Were you aged 16 or older on ${fmtDate(isoTenYearsAgo())}?`,req:1,opts:YN,i:"We use this to work out where your address history has to start: 10 years ago, or the day you turned 16 if that is more recent."},
@@ -381,14 +393,15 @@ const SECTIONS=[
   {k:"from",t:"date",l:"Date you arrived there",req:1,w:"half",chk:chkPast,i:"The exact date from your passport stamp or ticket."},
   {k:"to",t:"date",l:"Date you left there",req:1,w:"half",chk:chkAfter("from","The date you left can't be before the date you arrived."),i:"The exact date you left that country."}]}
 ]},
-{id:"family",title:"Family",intro:"Your ‘family unit’ means your partner (married or de facto) and your dependent children. The Department asks about all of them, even those who are not applying with you.",fields:[
+{id:"family",title:"Family",intro:"Your ‘family unit’ means your partner (married or de facto) and your dependent children. The Department asks about all of them, even those who are not applying with you. From 13 November 2026, a family member can only be included in your 485 if they were on your student visa (or your first 485) as your dependant, or you meet one of the special criteria below. Everyone must apply together: family members can't be added after we lodge.",fields:[
  {k:"_p_sub",t:"sub",l:"Your partner",show:hasPartner},
  {k:"_p_none",t:"note",show:d=>!!d.rel&&!hasPartner(d),l:d=>`You told us your relationship status is “${d.rel}”, so we won't ask about a partner.`},
  {k:"p_name",t:"text",l:"Partner's full name",req:1,w:"half",show:d=>hasPartner(d)&&hasPre("p_name"),i:"We filled this in from the documents in your file. Please check it matches your partner's passport."},
  {k:"p_dob",t:"date",l:"Partner's date of birth",req:1,w:"half",show:d=>hasPartner(d)&&hasPre("p_dob"),chk:chkPast,i:"We filled this in from the documents in your file. Please check it."},
- {k:"p_inaus",t:"radio",l:"Is your partner in Australia now?",req:1,opts:YN,show:hasPartner,i:"A partner can only be added to your 485 application if they are in Australia when we lodge. If your partner is outside Australia, they can't be included in this application."},
- {k:"_p_out",t:"note",warn:1,show:d=>hasPartner(d)&&d.p_inaus==="No",l:"Because your partner is outside Australia, they can't be added to this 485 application. The Department still needs a few details about them, so please answer the questions below."},
- {k:"p_inc",t:"radio",l:"Do you want to include your partner in your 485 application?",req:1,opts:YN,show:d=>hasPartner(d)&&d.p_inaus==="Yes",i:"If included, your partner applies with you and gets a 485 visa that ends at the same time as yours. Government visa charges apply for each person."},
+ {k:"p_inaus",t:"radio",l:"Is your partner in Australia now?",req:1,opts:YN,show:hasPartner,i:"Your partner can be in or outside Australia when we lodge. You must be in Australia."},
+ {k:"p_loc",t:"text",l:"Which country is your partner in?",req:1,w:"half",show:d=>hasPartner(d)&&d.p_inaus==="No",i:"The country they are in today."},
+ {k:"p_inc",t:"radio",l:"Do you want to include your partner in your 485 application?",req:1,opts:YN,show:hasPartner,i:"Your partner must apply at the same time as you. They can't be added after we lodge, or apply later on their own. If included, they get a 485 visa that ends at the same time as yours. Government visa charges apply for each person."},
+ {k:"p_dep",t:"select",l:"Has your partner held a visa as your dependant (on your student visa or your 485 visa)?",req:1,opts:DEP_OPTS,show:pInc,i:"This decides whether your partner can be included. You can check it on your visa grant notice: your partner is listed there if they were included."},
  {k:"p_visa",t:"select",l:"What visa does your partner hold now?",req:1,w:"half",opts:VISAS,show:pInc,i:"The visa they hold today. You can check it in VEVO or on their visa grant notice."},
  {k:"p_ref",t:"radio",l:"Has your partner ever had a visa application refused, or a visa cancelled, while they were in Australia?",req:1,opts:YN,show:pInc,i:"If your partner's visa was refused in Australia and they now hold a bridging visa connected to that refused application, they may not be eligible to apply as a secondary applicant on your 485. Answer Yes even if they have appealed the decision, so we can check."},
  {k:"p_ref_det",t:"textarea",l:"Please tell us which visa was refused or cancelled, when, and what has happened since (for example an appeal to the tribunal)",req:1,show:d=>pInc(d)&&d.p_ref==="Yes",i:"Include the visa type, the date of the decision, and whether they applied for a review. We'll check whether they can be included."},
@@ -397,18 +410,32 @@ const SECTIONS=[
  {k:"p_addr",t:"textarea",l:"Their addresses that were different, with dates",req:1,show:d=>pInc(d)&&d.p_same==="No",i:"List each address with the dates they lived there, for the last 10 years."},
  {k:"p_trav",t:"textarea",l:"Their trips outside their home country in the last 10 years (if different from yours)",show:pInc,i:"Country and dates for each trip they took without you. Leave blank if their travel was the same as yours."},
  {k:"p_afp",t:"select",l:"Has your partner applied for an Australian police check (AFP) in the last 12 months?",req:1,w:"half",opts:["Yes","No – not yet"],show:pInc,i:"Everyone aged 16 or over in the application needs an AFP check applied for at least one day before we lodge."},
+ {k:"p_pob",t:"text",l:"Partner's place of birth (town or city, state or province, country)",req:1,show:pInc,i:"Write it as shown on their passport or birth certificate."},
+ {k:"p_on",t:"radio",l:"Has your partner ever been known by any other name?",req:1,opts:YN,show:pInc,i:"Include a name at birth, a previous married name, an alias or a different spelling."},
+ {k:"p_on_det",t:"text",l:"Their other names, and what kind of name each is",req:1,show:d=>pInc(d)&&d.p_on==="Yes",i:"For example “Kaur, Simran – name at birth”."},
+ {k:"p_cit",t:"radio",l:"Is your partner a citizen of any country other than the country of their passport?",req:1,opts:YN,show:pInc,i:"Answer Yes even if they don't hold a passport from that country."},
+ {k:"p_cit_det",t:"text",l:"Which other country or countries?",req:1,show:d=>pInc(d)&&d.p_cit==="Yes",i:"List every other country they are a citizen of."},
+ {k:"p_nid",t:"radio",l:"Does your partner have a national identity card?",req:1,opts:YN,show:pInc,i:"For example an Aadhaar card, CNIC or NIC. If Yes, please upload a copy in the documents step."},
+ {k:"p_nid_why",t:"text",l:"Why doesn't your partner have a national identity card?",req:1,show:d=>pInc(d)&&d.p_nid==="No",i:"For example: their country doesn't issue them, or they haven't applied for one."},
+ {k:"p_opp",t:"radio",l:"Does your partner have any other passport, travel document or identity document?",req:1,opts:YN,show:pInc,i:"For example a second passport, a birth certificate or a driver licence. Please upload a copy in the documents step."},
+ {k:"p_opp_det",t:"text",l:"Which documents?",req:1,show:d=>pInc(d)&&d.p_opp==="Yes",i:"For example “Birth certificate, driver licence”."},
+ {k:"p_hx",t:"radio",l:"Has your partner had a health examination for an Australian visa in the last 12 months?",req:1,opts:YN,show:pInc,i:"Answer No if their last one was more than 12 months ago."},
+ {k:"p_hap",t:"text",l:"Partner's HAP ID, if you know it",w:"half",show:d=>pInc(d)&&d.p_hx==="Yes",i:"An 8-digit number on their health examination referral letter. Leave blank if you don't have it."},
+ {k:"p_lang",t:"select",l:"Partner's main language",req:1,w:"half",opts:LANGS,show:pInc,i:"The language they speak most at home."},
  {k:"p_cob",t:"text",l:"Partner's country of birth",req:1,w:"half",show:pNon,i:"The country where they were born, for example India. We may have filled this in from your documents – please check it."},
  {k:"p_citz",t:"text",l:"Partner's citizenship",req:1,w:"half",show:pNon,i:"The country they are a citizen of."},
  {k:"p_lives",t:"text",l:"Country where your partner lives now",req:1,w:"half",show:pNon,i:"The country they live in today."},
  {k:"_c_sub",t:"sub",l:"Your children"},
- {k:"kids",t:"radio",l:"Do you have any children, including stepchildren?",req:1,opts:YN,i:"Include every child who depends on you, wherever they live. Only children who are in Australia can be added to your 485 application."},
+ {k:"kids",t:"radio",l:"Do you have any children, including stepchildren?",req:1,opts:YN,i:"Include every child who depends on you, wherever they live. The Department asks about all of them, even if they are not applying with you."},
  {k:"children",t:"repeat",item:"Child",add:"Add another child",min:1,show:eq("kids","Yes"),fields:[
   {k:"name",t:"text",l:"Full name",req:1,w:"half",i:"Their name as shown in their passport."},
   {k:"relp",t:"select",l:"Relationship to you",req:1,w:"half",opts:["Son","Daughter","Stepson","Stepdaughter"],i:"How this child is related to you."},
   {k:"dob",t:"date",l:"Date of birth",req:1,w:"half",chk:chkPast,i:"Their exact date of birth, as in their passport or birth certificate."},
-  {k:"inaus",t:"radio",l:"Is this child in Australia now?",req:1,opts:YN,i:"A child can only be added to your 485 application if they are in Australia when we lodge."},
-  {k:"_out",t:"note",warn:1,show:it("inaus","No"),l:"This child is outside Australia, so they can't be added to this 485 application. Please answer the questions below about them."},
-  {k:"inc",t:"radio",l:"Do you want to include this child in your 485 application?",req:1,opts:YN,show:it("inaus","Yes"),i:"If included, the child applies with you and gets a visa that ends at the same time as yours."},
+  {k:"inaus",t:"radio",l:"Is this child in Australia now?",req:1,opts:YN,i:"A child can be in or outside Australia when we lodge."},
+  {k:"loc",t:"text",l:"Which country is this child in?",req:1,w:"half",show:it("inaus","No"),i:"The country they are in today."},
+  {k:"inc",t:"radio",l:"Do you want to include this child in your 485 application?",req:1,opts:YN,show:(d,x)=>!!x&&!!x.inaus,i:"The child must apply at the same time as you and can't be added after we lodge. If included, they get a visa that ends at the same time as yours."},
+  {k:"dep",t:"select",l:"Has this child held a visa as your dependant (on your student visa or your 485 visa)?",req:1,opts:DEP_OPTS,show:cInc,i:"You can check it on your visa grant notice: the child is listed there if they were included."},
+  {k:"newborn",t:"radio",l:"Was this child born outside Australia after your most recent student visa or 485 visa was granted?",req:1,opts:YN,show:(d,x)=>cInc(d,x)&&depNo(x.dep),i:"A newborn child can be included even if they were not on your student visa."},
   {k:"visa",t:"select",l:"What visa does this child hold now?",req:1,w:"half",opts:VISAS,show:it("inc","Yes"),i:"The visa they hold today. You can check it in VEVO or on their visa grant notice."},
   {k:"ref",t:"radio",l:"Has this child ever had a visa application refused, or a visa cancelled, while in Australia?",req:1,opts:YN,show:it("inc","Yes"),i:"If the child's visa was refused in Australia and they now hold a bridging visa connected to that refused application, they may not be eligible to apply as a secondary applicant on your 485."},
   {k:"ref_det",t:"textarea",l:"Please tell us which visa was refused or cancelled, when, and what has happened since",req:1,show:(d,x)=>x&&x.inc==="Yes"&&x.ref==="Yes",i:"Include the visa type, the date of the decision, and whether a review was lodged."},
@@ -416,9 +443,25 @@ const SECTIONS=[
   {k:"same",t:"radio",l:"Has this child lived at the same addresses as you in the last 10 years?",req:1,opts:YN,show:it("inc","Yes"),i:"Choose No if any of their addresses were different."},
   {k:"addr_det",t:"textarea",l:"Their addresses that were different, with dates",req:1,show:(d,x)=>x&&x.inc==="Yes"&&x.same==="No",i:"List each address with the dates they lived there."},
   {k:"afp",t:"select",l:"Has this child applied for an AFP police check in the last 12 months?",req:1,w:"half",opts:["Yes","No – not yet","Not needed – under 16"],show:it("inc","Yes"),i:"Children aged 16 or over need an AFP check applied for at least one day before we lodge."},
-  {k:"cob",t:"text",l:"Country of birth",req:1,w:"half",show:(d,x)=>x&&(x.inaus==="No"||x.inc==="No"),i:"The country where they were born."},
-  {k:"citz",t:"text",l:"Citizenship",req:1,w:"half",show:(d,x)=>x&&(x.inaus==="No"||x.inc==="No"),i:"The country they are a citizen of."},
-  {k:"lives",t:"text",l:"Country where they live now",req:1,w:"half",show:(d,x)=>x&&(x.inaus==="No"||x.inc==="No"),i:"The country they live in today."}]}
+  {k:"pob",t:"text",l:"Place of birth (town or city, state or province, country)",req:1,show:cInc,i:"Write it as shown on their passport or birth certificate."},
+  {k:"on",t:"radio",l:"Has this child ever been known by any other name?",req:1,opts:YN,show:cInc,i:"Include a name at birth or a different spelling."},
+  {k:"on_det",t:"text",l:"Their other names",req:1,show:(d,x)=>cInc(d,x)&&x.on==="Yes",i:"Each name, and what kind of name it is."},
+  {k:"cit",t:"radio",l:"Is this child a citizen of any country other than the country of their passport?",req:1,opts:YN,show:cInc,i:"Answer Yes even if they don't hold a passport from that country."},
+  {k:"cit_det",t:"text",l:"Which other country or countries?",req:1,show:(d,x)=>cInc(d,x)&&x.cit==="Yes",i:"List every other country they are a citizen of."},
+  {k:"nid",t:"radio",l:"Does this child have a national identity card?",req:1,opts:YN,show:cInc,i:"If Yes, please upload a copy in the documents step."},
+  {k:"nid_why",t:"text",l:"Why doesn't this child have a national identity card?",req:1,show:(d,x)=>cInc(d,x)&&x.nid==="No",i:"For example: too young, or their country doesn't issue them."},
+  {k:"opp",t:"radio",l:"Does this child have any other passport, travel document or identity document?",req:1,opts:YN,show:cInc,i:"For example a second passport or a birth certificate. Please upload a copy."},
+  {k:"opp_det",t:"text",l:"Which documents?",req:1,show:(d,x)=>cInc(d,x)&&x.opp==="Yes",i:"For example “Birth certificate”."},
+  {k:"hx",t:"radio",l:"Has this child had a health examination for an Australian visa in the last 12 months?",req:1,opts:YN,show:cInc,i:"Answer No if their last one was more than 12 months ago."},
+  {k:"hap",t:"text",l:"HAP ID, if you know it",w:"half",show:(d,x)=>cInc(d,x)&&x.hx==="Yes",i:"An 8-digit number on the health examination referral letter."},
+  {k:"lang",t:"select",l:"Main language",req:1,w:"half",opts:LANGS,show:cInc,i:"The language they speak most at home."},
+  {k:"trav",t:"textarea",l:"This child's trips outside their home country in the last 10 years (if different from yours)",show:cInc,i:"Only for children aged 16 or over. Country and dates for each trip. Leave blank if the same as yours."},
+  {k:"cob",t:"text",l:"Country of birth",req:1,w:"half",show:it("inc","No"),i:"The country where they were born."},
+  {k:"citz",t:"text",l:"Citizenship",req:1,w:"half",show:it("inc","No"),i:"The country they are a citizen of."},
+  {k:"lives",t:"text",l:"Country where they live now",req:1,w:"half",show:it("inc","No"),i:"The country they live in today."}]},
+ {k:"_crit_sub",t:"sub",l:"Special criteria",show:needCrit},
+ {k:"crit",t:"checks",l:"Do any of these apply to you? (tick all that apply)",req:1,show:needCrit,opts:["I am a citizen of a Pacific Island country","I am a citizen of an ASEAN country (South-East Asia)","I completed a PhD while holding a student visa","My course was fully funded by a foreign government while I held a student visa","None of these","Not sure"],i:"If one of these applies, you can include family members even if they were not on your student visa. If you're not sure, choose Not sure and our team will check."},
+ {k:"_crit_note",t:"note",warn:1,show:d=>needCrit(d)&&critNone(d),l:"Based on your answers, a family member you want to include may not be able to be included in this 485 application. Our team will check this with you before lodging. Including someone who isn't eligible can make the application invalid, and that can affect their visa status."}
 ]},
 {id:"checks",title:"Health, police check and insurance",intro:"Three things the 485 application needs. Your documents give us the details, so we only need to know where you're at.",fields:[
  {k:"hx",t:"radio",l:"Have you had a health examination for an Australian visa in the last 12 months?",req:1,opts:YN,i:"This is a medical examination with a Bupa Medical Visa Services clinic or panel doctor for an Australian visa. Answer No if your last one was more than 12 months ago."},
@@ -427,13 +470,16 @@ const SECTIONS=[
  {k:"_afp",t:"note",warn:1,show:d=>/^No/.test(d.afp||""),l:"Please apply for your AFP police check now at afp.gov.au (National Police Check, code 33 – Immigration/Citizenship) and send us the receipt. It must be applied for at least one day before we lodge your 485 application. If it is applied for on the same day we lodge, your visa may be refused."},
  {k:"_afp2",t:"note",warn:1,show:d=>/^Yes/.test(d.afp||""),l:"Important: your AFP check must have been applied for at least one day before we lodge your application. If it was applied for on the same day, your visa may be refused. Please make sure we have your receipt or certificate."},
  {k:"ins",t:"select",l:"Do you have health insurance for your 485 visa?",req:1,opts:["Yes – Overseas Visitor Health Cover (OVHC)","I only have student cover (OSHC)","Not yet"],i:"Student cover (OSHC) is not accepted for the 485. You need Overseas Visitor Health Cover (OVHC) that starts on or before the date we lodge. We can arrange this for you."},
- {k:"_ins",t:"note",show:d=>d.ins&&!/^Yes/.test(d.ins),l:"No worries, we can arrange your 485 visa health insurance for you. Please ask our team."}
+ {k:"_ins",t:"note",show:d=>d.ins&&!/^Yes/.test(d.ins),l:"No worries, we can arrange your 485 visa health insurance for you. Please ask our team."},
+ {k:"ins_all",t:"select",l:"Does your OVHC policy cover everyone included in your application?",req:1,opts:["Yes","No","Not sure"],show:d=>/^Yes/.test(d.ins||"")&&anyInc(d),i:"Your partner and children need health insurance too. A couples or family policy covers everyone."}
 ]},
 {id:"study",title:"Study and English",intro:"Your completion letter, transcript and English test report give us most of the details.",fields:[
+ {k:"prev485",t:"radio",l:"Have you ever held a Temporary Graduate (485) visa before?",req:1,opts:YN,i:"This decides which 485 stream you apply for."},
+ {k:"prev485_det",t:"text",l:"Which 485 stream was it, and when did it end?",req:1,show:eq("prev485","Yes"),i:"You can find this on your old 485 grant notice. Please upload a copy in the documents step."},
  {k:"online",t:"radio",l:"Did you study any part of your course online from outside Australia while holding a student visa, between 1 February 2020 and 15 December 2021?",req:1,opts:YN,i:"This is about COVID-era online study from overseas. Most students who started after 2021 answer No."},
  {k:"oq",t:"radio",l:"Apart from the course for this visa, have you completed any other qualification in Australia?",req:1,opts:YN,i:"For example a diploma or certificate you finished before your current course. If Yes, please upload its completion letter or certificate."},
  {k:"oq_det",t:"textarea",l:"Which qualifications, and where did you study?",req:1,show:eq("oq","Yes"),i:"Course name, provider and the year you finished."},
- {k:"lang",t:"select",l:"Your main language",req:1,w:"half",opts:["Hindi","Punjabi","Gujarati","Nepali","Urdu","Bengali","Tamil","Telugu","Malayalam","Marathi","Sinhalese","Mandarin","Cantonese","Vietnamese","Filipino (Tagalog)","Indonesian","Thai","Korean","Spanish","Portuguese","Arabic","English","Other"],i:"The language you speak most at home."},
+ {k:"lang",t:"select",l:"Your main language",req:1,w:"half",opts:LANGS,i:"The language you speak most at home."},
  {k:"lang_other",t:"text",l:"Which language?",req:1,w:"half",show:eq("lang","Other"),i:"Write your main language."},
  {k:"eng",t:"select",l:"Do you have an English test result (for example PTE or IELTS) with the score required for the 485 visa?",req:1,opts:ENG,i:"Your 485 application can only be lodged if you have an English test result that meets the required score, taken in the 12 months before we lodge. Holders of a passport from the UK, USA, Canada, New Zealand or Ireland don't need a test. Please upload your score report."},
  {k:"eng_test",t:"select",l:"Which test?",req:1,w:"half",show:d=>d.eng===ENG[0]||d.eng===ENG[1],opts:["PTE Academic","IELTS Academic","IELTS General Training","TOEFL iBT","OET","Cambridge C1 Advanced","LANGUAGECERT Academic","Michigan English Test (MET)","Other"],i:"The test on your score report. We may have filled this in from the report in your file – please check it."},
@@ -443,7 +489,7 @@ const SECTIONS=[
  {k:"_eng_ns",t:"note",warn:1,show:eq("eng",ENG[1]),l:"Please upload your score report so our team can check it. Your application can't be lodged unless your result meets the required score."},
  {k:"_eng_no",t:"note",warn:1,show:eq("eng",ENG[2]),l:"Your 485 application can't be lodged without an English test result that meets the required score. Please book a test and send us your results once you have them. Ask our team about the score you need."}
 ]},
-{id:"health",title:"Health declarations",intro:"Please read each question. They apply to you and everyone included in your application. We've put the usual answer – change any that apply.",fields:hcFields("h")},
+{id:"health",title:"Health declarations",intro:"Please read each question. They apply to you and everyone included in your application. We've put the usual answer – change any that apply.",fields:hcFields("h",undefined,Q_HEALTH_WORK)},
 {id:"character",title:"Character declarations",intro:"Please read each question. They apply to you and everyone included in your application, in any country. We've put the usual answer – change any that apply.",fields:hcFields("c")},
 {id:"docs",title:"Upload documents",intro:"Optional. If you have your documents handy, you can upload them now and they will be sent with your answers.",fields:[
  {k:"up_q",t:"radio",l:"Would you like to upload any documents now?",req:1,opts:YN,i:"Uploading is optional. You can also email your documents to tr@uprightmigration.com.au with your name in the subject line."},
@@ -468,6 +514,8 @@ const DOCS=[
  {k:"oid",n:"Other identity documents",show:eq("oid","Yes")},
  {k:"opp",n:"Other passport or travel document",show:eq("opp","Yes")},
  {k:"completion",n:"Course completion letter"},
+ {k:"coe",n:"Confirmation of Enrolment (CoE) for the course used for this visa"},
+ {k:"prev485",n:"Previous 485 visa grant notice",show:eq("prev485","Yes")},
  {k:"transcript",n:"Academic transcript"},
  {k:"award",n:"Award certificate (if issued)"},
  {k:"oq",n:"Other Australian qualifications",show:eq("oq","Yes")},
@@ -475,7 +523,10 @@ const DOCS=[
  {k:"afp",n:"AFP police check certificate or receipt",show:d=>/^Yes/.test(d.afp||"")},
  {k:"ins",n:"Health insurance (OVHC) certificate",show:d=>/^Yes/.test(d.ins||"")},
  {k:"hap",n:"Health examination letter (HAP ID)",show:eq("hx","Yes")},
- {k:"family",n:"Partner and children: passports, visa grant notices and relationship documents",show:d=>pInc(d)||(d.kids==="Yes"&&(d.children||[]).some(c=>c&&c.inc==="Yes"))},
+ {k:"family",n:"Partner and children: passports, current visa grant notices, and the old student visa grant notice that lists them as your dependants",show:anyInc},
+ {k:"rel_docs",n:"Marriage certificate or de facto evidence (for example a joint lease or joint bank statement)",show:pInc},
+ {k:"kids_docs",n:"Children: birth certificates (and custody papers for stepchildren)",show:kidsInc},
+ {k:"fam_ids",n:"Partner and children: national ID cards, AFP receipts (16 and over) and health insurance (OVHC)",show:anyInc},
  {k:"other",n:"Other documents"}
 ];
 
