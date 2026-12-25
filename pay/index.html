@@ -18,7 +18,9 @@
   // Google's "Sorry, unable to open the file" error when a browser is signed in to several Google accounts.
   var EXEC = "https://script.google.com/macros/s/AKfycbzWE3DmT35GjOU50vqGnTfy43EL-hf6a0OLBH0pK5PhPmL0bTWZUyqF0cn3JGpNxRaj/exec";
   var q = location.search || "";
-  document.getElementById("app").src = EXEC + q;
+  var f = document.getElementById("app");
+  f.setAttribute("credentialless", "");   // the frame gets no Google cookies, so Google never mixes up signed-in accounts
+  f.src = EXEC + q;
 </script>
 </body>
 </html>
