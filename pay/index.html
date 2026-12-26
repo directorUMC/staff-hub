@@ -21,6 +21,16 @@
   var f = document.getElementById("app");
   f.setAttribute("credentialless", "");   // the frame gets no Google cookies, so Google never mixes up signed-in accounts
   f.src = EXEC + q;
+  // Stay signed in for a week: the portal inside the frame can't keep its sign-in (the frame's storage is wiped when the tab
+  // closes), so this page keeps it and hands it back when the portal asks. Only the Google web-app frame is answered.
+  var KEY = "umcPayToken";
+  window.addEventListener("message", function (e) {
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
+    try {
+      if (e.data.payTokReq) e.source.postMessage({ payTok: localStorage.getItem(KEY) || "" }, e.origin);
+      else if (typeof e.data.payTok === "string") { if (e.data.payTok) localStorage.setItem(KEY, e.data.payTok); else localStorage.removeItem(KEY); }
+    } catch (err) {}
+  });
 </script>
 </body>
 </html>
