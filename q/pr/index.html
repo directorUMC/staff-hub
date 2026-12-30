@@ -265,7 +265,7 @@ canvas.fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 
 <section class="hero">
   <p class="eyebrow" id="heroEyebrow">Permanent and partner visas</p>
-  <h1 id="heroTitle">Your visa questionnaire</h1>
+  <h1 data-short="About 10 minutes. Have your passport and travel dates handy." id="heroTitle">Your visa questionnaire</h1>
   <p>We'll take most of your details from the documents you give us, so this form only asks what your documents can't tell us. Questions appear only when they apply to you. Tap the green <b style="color:var(--green)">i</b> next to any question for a short explanation.</p>
   <ol class="steps">
     <li><strong>Answer the questions</strong>About 25 minutes. Have your passport, addresses, study, work and travel dates for the last 10 years handy.</li>
@@ -310,12 +310,13 @@ const todayISO=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMo
 const ageOn=(dob)=>{if(!dob)return 99;const b=new Date(dob),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a;};
 const LANGS=["Punjabi","Hindi","Gujarati","Nepali","Urdu","Bengali","Tamil","Telugu","Malayalam","Marathi","Sinhalese","Mandarin","Cantonese","Vietnamese","Filipino (Tagalog)","Indonesian","Thai","Korean","Spanish","Portuguese","Arabic","English","Other"];
 const COUNTRIES=["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada", "Cape Verde", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Congo (Democratic Republic)", "Cook Islands", "Costa Rica", "Côte d'Ivoire", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Korea, South", "Korea, North", "Kosovo", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Macau", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "São Tomé and Príncipe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States of America", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"];
-/* PR questionnaire. Which visa: chosen by staff (189, 190, 491, 191, 820, 309, 801, 100). The questions follow the ImmiAccount application for that visa. */
+/* Visa questionnaire. Which visa: chosen by staff (189, 190, 491, 191, 820, 309, 801, 100; since 31 Dec 2026 also Bridging B, Bridging A/E, citizenship, 462, 417, 407, 461, 870, 804, 143, adding a child, 155). The questions follow the ImmiAccount application for that visa. */
 const V=()=>String(meta.visa||"189");
 const isGsm=()=>["189","190","491"].includes(V()),is191=()=>V()==="191",isP1=()=>["820","309"].includes(V()),isP2=()=>["801","100"].includes(V()),isPar=()=>isP1()||isP2();
-const VT={"189":"Skilled Independent visa (subclass 189)","190":"Skilled Nominated visa (subclass 190)","491":"Skilled Work Regional visa (subclass 491)","191":"Permanent Residence (Skilled Regional) visa (subclass 191)","820":"Partner visa (subclass 820/801)","309":"Partner visa (subclass 309/100)","801":"Partner visa, permanent stage (subclass 801)","100":"Partner visa, permanent stage (subclass 100)"};
+const N=(...L)=>L.includes(V()),OLD=()=>isGsm()||is191()||isPar()||N("494"),PARENT=()=>N("804","143"),MINI=()=>N("BVB","BVE","155");
+const VT={"BVB":"Bridging visa B (travel)","BVE":"Bridging visa A or E","CIT":"Australian citizenship by conferral","462":"Work and Holiday visa (subclass 462)","417":"Working Holiday visa (subclass 417)","407":"Training visa (subclass 407)","461":"New Zealand Citizen Family Relationship visa (subclass 461)","870":"Sponsored Parent (Temporary) visa (subclass 870)","804":"Aged Parent visa (subclass 804)","143":"Contributory Parent visa (subclass 143)","CHD":"Adding a child to an application","155":"Resident Return visa (subclass 155)","494":"Skilled Employer Sponsored Regional visa (subclass 494)","403":"Temporary Work (International Relations) visa (subclass 403)","400":"Temporary Work (Short Stay Specialist) visa (subclass 400)","838":"Aged Dependent Relative visa (subclass 838)","189":"Skilled Independent visa (subclass 189)","190":"Skilled Nominated visa (subclass 190)","491":"Skilled Work Regional visa (subclass 491)","191":"Permanent Residence (Skilled Regional) visa (subclass 191)","820":"Partner visa (subclass 820/801)","309":"Partner visa (subclass 309/100)","801":"Partner visa, permanent stage (subclass 801)","100":"Partner visa, permanent stage (subclass 100)"};
 const visaTitle=()=>VT[V()]||"Visa";
-const visaName=()=>"subclass "+(V()==="820"?"820/801":V()==="309"?"309/100":V())+" visa";
+const visaName=()=>({BVB:"Bridging visa B",BVE:"bridging visa",CIT:"citizenship",CHD:"child"})[V()]||"subclass "+(V()==="820"?"820/801":V()==="309"?"309/100":V())+" visa";
 const KIDS=["Son","Daughter","Stepson","Stepdaughter"];
 const isKid=it=>!!it&&KIDS.includes(it.relp||"");
 /* under 18: asked with one click, because the date of birth comes from the passport */
@@ -323,11 +324,11 @@ const isMinor=it=>isKid(it)&&(it.u18==="Yes"||(!it.u18&&!!it.dob&&ageOn(it.dob)<
 const isAdult=it=>!!it&&!!it.relp&&(!isKid(it)||it.u18==="No"||(!it.u18&&!!it.dob&&ageOn(it.dob)>=18));
 /* the questions about family open only for a client who has a partner or children (director, 30 Dec 2026) */
 const hasKids=d=>d.kids==="Yes"||(!d.kids&&Array.isArray(d.inc)&&d.inc.some(isKid));
-const hasPtr=d=>!isPar()&&(d.rel==="Married"||d.rel==="De facto");
+const hasPtr=d=>!isPar()&&!N("461")&&(d.rel==="Married"||d.rel==="De facto");
 const anyFam=d=>hasPtr(d)||hasKids(d);
 const hasFam=d=>anyFam(d)&&d.fam_inc==="Yes";
 const famNames=d=>(hasFam(d)&&Array.isArray(d.inc)?d.inc.map(x=>x&&x.name).filter(Boolean):[]);
-const partnerRel=d=>isPar()?[]:d.rel==="Married"?["Spouse (married)"]:d.rel==="De facto"?["De facto partner"]:[];
+const partnerRel=d=>isPar()||N("461")?[]:d.rel==="Married"?["Spouse (married)"]:d.rel==="De facto"?["De facto partner"]:[];
 const relpOpts=d=>partnerRel(d).concat(hasKids(d)?KIDS:[]);
 const ptrIn=d=>isGsm()&&hasFam(d)&&Array.isArray(d.inc)&&d.inc.some(x=>x&&/partner|spouse/i.test(x.relp||""));
 const STATUS_AU=["Australian citizen","Australian permanent resident","New Zealand citizen","Temporary visa in Australia","Not in Australia","Not applicable (deceased)"];
@@ -448,9 +449,9 @@ const SECTIONS=[
  {k:"mobile",t:"tel",l:"Mobile number",req:1,w:"half",ac:"tel",i:"For example 0412 345 678, or with the country code if you are outside Australia."},
  {k:"loc",t:"radio",l:"Are you in Australia right now?",req:1,opts:YN,def:"Yes",i:"The application asks where you are on the day it is lodged. If you are travelling soon, tell us in the next question."},
  {k:"loc_country",t:"select",opts:COUNTRIES,l:"Which country are you in?",req:1,w:"half",show:eq("loc","No"),i:"The country you are in now."},
- {k:"loc_why",t:"text",l:"Why are you there, and when does your visa or permission there end?",req:1,show:eq("loc","No"),i:"For example “I live in India, I am a citizen”, or “Holiday in Bali until 12 January 2027”."},
- {k:"loc_trip",t:"text",l:"Do you plan to leave Australia in the next 3 months? If yes, the dates",show:inAus,i:"Optional. For example “India, 5 to 26 February 2027”."},
- {k:"res_country",t:"select",opts:COUNTRIES,l:"Which country is your usual country of residence?",req:1,w:"half",def:"Australia",i:"The country you normally live in. We've put Australia – change it if you normally live somewhere else."},
+ {k:"loc_why",t:"text",l:"Why are you there, and when does your visa or permission there end?",req:1,show:d=>d.loc==="No"&&!N("CIT","155"),i:"For example “I live in India, I am a citizen”, or “Holiday in Bali until 12 January 2027”."},
+ {k:"loc_trip",t:"text",l:"Do you plan to leave Australia in the next 3 months? If yes, the dates",show:d=>inAus(d)&&!N("BVB","BVE","CIT","155"),i:"Optional. For example “India, 5 to 26 February 2027”."},
+ {k:"res_country",t:"select",opts:COUNTRIES,l:"Which country is your usual country of residence?",show:()=>!N("BVB","BVE","CIT"),req:1,w:"half",def:"Australia",i:"The country you normally live in. We've put Australia – change it if you normally live somewhere else."},
  {k:"state_res",t:"select",opts:AU_STATES,l:"Which state do you intend to live in?",req:1,w:"half",show:()=>V()==="189",i:"The state or territory you intend to live in. If a state nominated you, please check it is the state on your nomination letter."},
  {k:"reg_int",t:"radio",l:"Do you, and everyone included, intend to live, work and study in a designated regional area?",req:1,opts:YN,show:()=>V()==="491",i:"The 491 application asks every applicant this."}
 ]},
@@ -460,11 +461,11 @@ const SECTIONS=[
  {k:"a_state",t:"select",l:"State or territory",req:1,w:"half",opts:AU_STATES,show:inAus,i:"The state or territory you live in now."},
  {k:"a_state_os",t:"text",l:"State or province",w:"half",show:d=>!inAus(d),i:"Optional. For example Punjab."},
  {k:"a_post",t:"text",l:"Postcode",req:1,w:"half",im:"numeric",ac:"postal-code",chk:chkPost(d=>inAus(d)?"Australia":d.loc_country),i:"Australian postcodes have 4 digits; Indian PIN codes have 6 digits."},
- {k:"a_from",t:"date",l:"Living here since",req:1,w:"half",chk:chkPast,i:"The date you moved in."},
+ {k:"a_from",t:"date",l:"Living here since",show:()=>!MINI()&&!N("462","417","407","CHD"),req:1,w:"half",chk:chkPast,i:"The date you moved in."},
  {k:"post_same",t:"radio",l:"Is your postal address the same?",req:1,opts:YN,def:"Yes",i:"Choose No if you get your mail at a different address or a PO Box."},
  {k:"post_addr",t:"textarea",l:"Postal address",req:1,show:eq("post_same","No"),i:"The full postal address, including suburb, state and postcode."}
 ]},
-{id:"personal",title:"Personal details",intro:"Your passport gives us your name, date of birth and passport details. These questions cover what it doesn't show.",fields:[
+{id:"personal",title:"Personal details",show:()=>!N("BVB","BVE","CHD"),intro:"Your passport gives us your name, date of birth and passport details. These questions cover what it doesn't show.",fields:[
  {k:"rel",t:"select",l:"Relationship status",req:1,w:"half",opts:["Never married","Engaged","Married","De facto","Separated","Divorced","Widowed"],i:"Your status today. ‘De facto’ means you live with a partner in a genuine relationship but are not married."},
  {k:"on",t:"radio",l:"Have you ever been known by any other name?",req:1,opts:YN,def:"No",i:"Include a name at birth, a previous married name, a nickname or a different spelling used on any document."},
  {k:"other_names",t:"repeat",item:"Other name",add:"Add another name",min:1,show:eq("on","Yes"),fields:[
@@ -476,10 +477,10 @@ const SECTIONS=[
  {k:"opp",t:"radio",l:"Do you have any other current passport or travel document?",req:1,opts:YN,def:"No",i:"For example a second passport. Don't count your main passport or expired passports."},
  {k:"nid",t:"radio",l:"Do you have a national identity card? (e.g. Aadhaar card for Indian nationals)",req:1,opts:YN,def:"Yes",i:"For example Aadhaar (India), CNIC (Pakistan), NIC (Sri Lanka) or citizenship card (Nepal). Please upload a copy."},
  {k:"nid_why",t:"text",l:"Why don't you have one?",req:1,show:eq("nid","No"),i:"The application asks for the reason, for example “I left India before I could apply for an Aadhaar card”."},
- {k:"hx",t:"radio",l:"Have you had a health examination for an Australian visa in the last 12 months?",req:1,opts:YN,def:"No",i:"A medical with a Bupa Medical Visa Services clinic or panel doctor for any Australian visa."}
+ {k:"hx",t:"radio",show:()=>!N("CIT","155"),l:"Have you had a health examination for an Australian visa in the last 12 months?",req:1,opts:YN,def:"No",i:"A medical with a Bupa Medical Visa Services clinic or panel doctor for any Australian visa."}
 ]},
-{id:"family",get title(){return isPar()?"Your children":"Partner and children"},intro:"",introFn:d=>isPar()?"Your sponsor has their own page later.":"Family members can be included in your "+visaName()+" application.",fields:[
- {k:"kids",t:"radio",l:"Do you have any children, including stepchildren?",req:1,opts:YN,i:"Include every child, of any age, wherever they live."},
+{id:"family",show:()=>OLD()||PARENT()||N("407","461","403"),get title(){return isPar()?"Your children":"Partner and children"},intro:"",introFn:d=>isPar()?"Your sponsor has their own page later.":"Family members can be included in your "+visaName()+" application.",fields:[
+ {k:"kids",t:"radio",l:()=>PARENT()?"Does any child of yours still depend on you for support?":"Do you have any children, including stepchildren?",req:1,opts:YN,i:"Include every child, of any age, wherever they live."},
  {k:"fam_inc",t:"radio",l:d=>isPar()?"Are any of your children included in your application?":hasPtr(d)&&hasKids(d)?"Will your partner or any of your children be included in your visa application?":hasPtr(d)?"Will your partner be included in your visa application?":"Will any of your children be included in your visa application?",req:1,opts:YN,show:anyFam,i:"Answer Yes if they apply with you, whether they are in Australia or overseas."},
  {k:"inc",t:"repeat",item:"Family member included",add:"Add another family member",min:1,show:hasFam,fields:[
   {k:"relp",t:"select",l:"Relationship to you",req:1,w:"half",opts:relpOpts,i:"Partners show here once your relationship status is Married or De facto."},
@@ -519,19 +520,19 @@ const SECTIONS=[
  {k:"fs_rel",t:"text",l:"How are they related to you?",req:1,w:"half",show:d=>V()==="491"&&d.fs==="Yes",i:"For example brother, aunt or cousin."},
  {k:"fs_addr",t:"text",l:"Their address, and since when they live there",req:1,show:d=>V()==="491"&&d.fs==="Yes",i:"The full address with postcode."}
 ]},
-{id:"study",title:"Education",intro:"Your certificates and transcripts give us your finished courses.",show:()=>!isP1(),fields:[
+{id:"study",title:"Education",intro:"Your certificates and transcripts give us your finished courses.",show:()=>OLD()&&!isP1(),fields:[
  {k:"edu_more",t:"radio",l:()=>isP2()?"Since your temporary partner visa, have you started a course that you did not finish, or are you still studying one?":"Have you started a course that you did not finish, or are you still studying one?",req:1,opts:YN,i:"We only need the courses your certificates don't show."},
  {k:"edu_more_det",t:"textarea",l:"Course, school, country, start date, and when you left or will finish",req:1,show:eq("edu_more","Yes"),i:"One line for each course."},
  {k:"rg",t:"radio",l:"Did you study for at least two years in a designated regional area of Australia?",req:1,opts:["Yes","No","Not sure"],show:()=>isGsm(),i:"If you're not sure, choose Not sure. We will check the campus postcode."}
 ]},
-{id:"english",title:"Language",intro:"",fields:[
+{id:"english",title:"Language",intro:"",show:()=>OLD()||N("462","417","407","403","400"),fields:[
  {k:"lang",t:"select",l:"Your main language",req:1,w:"half",opts:LANGS,i:"The language you speak most at home, for example Punjabi."},
  {k:"interp",t:"radio",l:"Do you need an interpreter if the Department contacts you?",req:1,opts:YN,show:d=>isPar()&&!!d.lang&&d.lang!=="English",i:"The Department can arrange an interpreter in your language."},
  {k:"eng_studied",t:"radio",l:"Did you study at school, college or university where classes were taught in English?",req:1,opts:YN,show:d=>isGsm()&&!!d.lang&&d.lang!=="English",i:"For example a degree or diploma taught in English, in Australia or overseas."},
  {k:"eng_studied_det",t:"text",l:"For how many years?",req:1,w:"half",im:"numeric",show:d=>isGsm()&&!!d.lang&&d.lang!=="English"&&d.eng_studied==="Yes",i:"All the years together, for example 5."},
  {k:"p_lang",t:"select",l:"Your partner's main language",req:1,w:"half",opts:LANGS,show:ptrIn,i:"The language they speak most at home."}
 ]},
-{id:"work",title:"Work history",intro:"Your resume and job letters give us your jobs, dates and duties.",show:()=>!isP1(),fields:[
+{id:"work",title:"Work history",intro:"Your resume and job letters give us your jobs, dates and duties.",show:()=>OLD()&&!isP1(),fields:[
  {k:"wk_now",t:"radio",l:"Have you worked in the last 2 years?",req:1,opts:YN,show:()=>isP2(),i:"Include paid work, your own business and part-time work."},
  {k:"wk_list",t:"textarea",l:"Each job: job title, employer, address, start and end dates",req:1,show:d=>isP2()&&d.wk_now==="Yes",i:"One line for each job in the last 2 years."},
  {k:"unemp_det",t:"textarea",l:"Times without work in the last 2 years: the dates, the reason, and how you supported yourself",show:()=>isP2(),i:"Leave it empty if you worked all the time. For example “March to July 2026, looking after our baby, supported by my partner's income”."},
@@ -589,8 +590,133 @@ const SECTIONS=[
  {k:"kau",t:"radio",l:"Do you have family members living in Australia (other than your sponsor)?",req:1,opts:YN,i:"Parents, brothers or sisters."},
  {k:"kau_l",t:"repeat",item:"Family member in Australia",add:"Add another",min:1,show:eq("kau","Yes"),fields:REL_FIELDS(false)}
 ]},
-{id:"addr",title:"Address history",intro:"",introFn:d=>"Every address in the last 10 years since you turned 16, with no gaps. Your current address is already there, so start with the one before it.",show:()=>!isP2(),fields:[
- {k:"ah_all",t:"radio",l:"Have you lived at your current address for the whole of the last 10 years?",req:1,opts:YN,i:"If you turned 16 less than 10 years ago, count from your 16th birthday."},
+{id:"bvb",title:"Your trip",intro:"",show:()=>N("BVB"),fields:[
+ {k:"b_out",t:"date",l:"Date you will leave Australia",req:1,w:"half",i:"From your ticket, or the date you plan."},
+ {k:"b_in",t:"date",l:"Date you will come back",req:1,w:"half",chk:chkAfter("b_out","The date you come back can't be before the date you leave."),i:"From your ticket, or the date you plan. Give a later date if it may change."},
+ {k:"b_where",t:"text",l:"Country or countries you will visit",req:1,i:"For example India."},
+ {k:"b_why",t:"select",l:"Main reason for the trip",req:1,w:"half",opts:["Visit family","Sick family member","Death in the family","Wedding or family event","Holiday","Work or study","Medical treatment","Other"],i:"The application asks for the reason and proof of it."},
+ {k:"b_det",t:"textarea",l:"Tell us more about the reason",req:1,i:"Who, what and when, for example “My father has an operation in Ludhiana on 12 January 2027”. Please send any proof you have, such as a hospital letter or invitation."},
+ {k:"b_more",t:"radio",l:"Will you need to travel again while your visa is being decided?",req:1,opts:YN,i:"If Yes, tell us the other dates below."},
+ {k:"b_more_det",t:"text",l:"The other trips and rough dates",req:1,show:eq("b_more","Yes"),i:"For example “March 2027, two weeks, India”."},
+ {k:"b_fam",t:"radio",l:"Is anyone else in your visa application travelling too?",req:1,opts:YN,i:"Each person who travels needs their own Bridging visa B."},
+ {k:"b_fam_who",t:"textarea",l:"Their names, and their dates if they are different",req:1,show:eq("b_fam","Yes"),i:"One line for each person."}
+]},
+{id:"bve",title:"Why you need a bridging visa",intro:"",show:()=>N("BVE"),fields:[
+ {k:"e_why",t:"select",l:"What is happening now?",req:1,opts:["I am waiting for a visa decision","I am waiting for a tribunal or court decision","I am getting ready to leave Australia","My visa has ended or was cancelled","Other"],i:"Choose the closest one."},
+ {k:"e_det",t:"textarea",l:"Tell us more, with dates",req:1,i:"For example which visa you applied for, when, and what has happened since."},
+ {k:"e_leave",t:"date",l:"Date you plan to leave Australia",req:1,w:"half",show:eq("e_why","I am getting ready to leave Australia"),i:"From your ticket, or the date you plan."},
+ {k:"e_live",t:"textarea",l:"How do you support yourself now?",req:1,i:"For example savings, or your brother pays for food and rent. The application asks this."}
+]},
+{id:"cit1",title:"Your citizenship application",intro:"",show:()=>N("CIT"),fields:[
+ {k:"z_held",t:"radio",l:"Have you ever been a citizen of any country other than your passport country, including in the past?",req:1,opts:YN,def:"No",show:d=>d.cit!=="Yes",i:"The application asks for every citizenship you have ever held."},
+ {k:"z_held_det",t:"text",l:"Which country, how you got it, and the dates",req:1,show:d=>d.cit==="Yes"||d.z_held==="Yes",i:"For example “India, by birth, ended 2015”."},
+ {k:"z_pr",t:"text",l:"Countries other than Australia where you hold permanent residence",i:"Optional. For example a US green card."},
+ {k:"z_former",t:"radio",l:"Was either of your parents an Australian citizen before?",req:1,opts:YN,def:"No",i:"The application asks if you were born to a former Australian citizen."},
+ {k:"z_occ",t:"text",l:"Your occupation",req:1,w:"half",i:"What you do now, for example Accountant."},
+ {k:"z_conc",t:"radio",l:"Do you hold a Centrelink concession card (for example a pension or health care card)?",req:1,opts:YN,def:"No",i:"If Yes, please send us a copy."},
+ {k:"z_dis",t:"radio",l:"Do you have a permanent physical or mental condition, or a loss of hearing, speech or sight?",req:1,opts:YN,def:"No",i:"The application asks this because it can change the citizenship test."},
+ {k:"z_test",t:"radio",l:"Have you sat the citizenship test before?",req:1,opts:YN,def:"No",i:"Answer Yes if you sat it for an earlier application."},
+ {k:"z_help",t:"radio",l:"Do you need help to sit the test (for example with reading)?",req:1,opts:YN,def:"No",i:"The Department can arrange help."},
+ {k:"z_pledge",t:"select",l:"Which pledge would you like to make?",req:1,w:"half",opts:["With the words “under God”","Without the words “under God”"],i:"The two pledges are the same apart from these words."},
+ {k:"z_away",t:"radio",l:"Do you plan to leave Australia in the next 12 months?",req:1,opts:YN,i:"The Department plans your test and ceremony around it."},
+ {k:"z_away_det",t:"text",l:"Dates, country and reason",req:1,show:eq("z_away","Yes"),i:"For example “10 March to 5 April 2027, India, family visit”."}
+]},
+{id:"cit2",title:"Your parents and children",intro:"",show:()=>N("CIT"),fields:[
+ ...[["zm","Mother"],["zf","Father"]].flatMap(([a,b])=>[{k:a+"_n",t:"text",l:b+"'s full name",req:1,w:"half",i:"As in their passport or your birth certificate."},{k:a+"_d",t:"date",l:b+"'s date of birth",req:1,w:"half",chk:chkPast,i:"Give the closest date if you are not sure."},{k:a+"_c",t:"text",l:b+"'s citizenship",req:1,w:"half",i:"For example Indian. If they have changed it, give both."},{k:a+"_au",t:"radio",l:"Has your "+b.toLowerCase()+" been to Australia since July 1990?",req:1,opts:YN,i:"If Yes, please send us the passport they travelled on if you have a copy."}]),
+ {k:"kids",t:"radio",l:"Do you have any children, including stepchildren?",req:1,opts:YN,i:"The application asks for all your children."},
+ {k:"z_kids",t:"repeat",item:"Child",add:"Add another child",min:1,show:eq("kids","Yes"),fields:[
+  {k:"name",t:"text",l:"Full name",req:1,w:"half",i:"As in their passport or birth certificate."},
+  {k:"dob",t:"date",l:"Date of birth",req:1,w:"half",chk:chkPast,i:"Their exact date of birth."},
+  {k:"au",t:"select",l:"Australian status",req:1,w:"half",opts:STATUS_AU.slice(0,5),i:"Their status today."},
+  {k:"inc",t:"radio",l:"Include this child in your application?",req:1,opts:YN,show:(d,it)=>!!it&&it.au==="Australian permanent resident"&&!!it.dob&&ageOn(it.dob)<16,i:"A child under 16 who is a permanent resident can be in your application."}]},
+ {k:"z_id",t:"text",l:"Who will sign your identity declaration? Name, occupation and mobile",i:"Optional for now. An Australian citizen who has known you for at least one year, is not a relative, and works in a listed occupation, for example a nurse, teacher or accountant."}
+]},
+{id:"whv",title:"Your working holiday",intro:"",show:()=>N("462","417"),fields:[
+ {k:"w_n",t:"select",l:"Is this your first, second or third visa of this kind?",req:1,w:"half",opts:["First","Second","Third"],i:"Count every 417 or 462 visa you have held."},
+ {k:"w_arr",t:"date",l:"Planned arrival date in Australia",req:1,w:"half",show:d=>d.loc!=="Yes",i:"The date you plan to arrive."},
+ {k:"w_work",t:"textarea",l:"The specified work you did: employer, place, type of work and dates",req:1,show:d=>["Second","Third"].includes(d.w_n),i:"One line for each employer. Please send the payslips and the employer's form too."},
+ {k:"w_occ",t:"text",l:"Your usual occupation",req:1,w:"half",i:"What you do at home, for example Student or Farm worker."},
+ {k:"w_ind",t:"text",l:"Type of work you hope to do in Australia",req:1,w:"half",i:"For example farm work, hospitality or construction."},
+ {k:"w_kids",t:"radio",l:"Will any children who depend on you come with you?",req:1,opts:YN,def:"No",i:"The application asks this."},
+ {k:"w_fund",t:"text",l:"How much money will you have for your stay, and where is it?",req:1,i:"For example “A$5,000 in my savings account”. Please send the bank statement."}
+]},
+{id:"train",title:"Your training",intro:"Your training plan and nomination give us the rest.",show:()=>N("407"),fields:[
+ {k:"t_org",t:"text",l:"Business that will train you",req:1,w:"half",i:"The name of the business."},
+ {k:"t_type",t:"select",l:"Type of training",req:1,w:"half",opts:["Training needed for registration or a licence","Training to improve skills in my job","Training to build capacity overseas","Not sure"],i:"If you are not sure, choose Not sure."},
+ {k:"t_fee",t:"radio",l:"Are you paying anyone for this training?",req:1,opts:YN,i:"The application asks this."},
+ {k:"t_fee_det",t:"text",l:"Who, how much and for what?",req:1,show:eq("t_fee","Yes"),i:"For example “A$2,000 to the training provider for course materials”."},
+ {k:"t_pay",t:"radio",l:"Will you be paid during the training?",req:1,opts:YN,i:"Wages or an allowance."},
+ {k:"t_pay_det",t:"text",l:"How much, and how often?",req:1,show:eq("t_pay","Yes"),i:"For example “A$1,100 a week”."},
+ {k:"t_lived",t:"textarea",l:"Countries you, or anyone included, lived in for 12 months or more in the last 10 years, with dates",req:1,i:"One line for each country, for example “India, birth to February 2019”."},
+ {k:"t_ins",t:"radio",l:"Do you have health insurance for your stay?",req:1,opts:YN,i:"If Yes, please send us the certificate."}
+]},
+{id:"twork",title:"Your work in Australia",intro:"Your contract or invitation letter gives us the rest.",show:()=>N("494","403","400"),fields:[
+ {k:"j_org",t:"text",l:"Business or organisation you will work for",req:1,w:"half",i:"The name on your contract or invitation letter."},
+ {k:"j_pos",t:"text",l:"Your position",req:1,w:"half",i:"For example Chef or Seasonal farm worker."},
+ {k:"j_now",t:"radio",l:"Do you work for them now?",req:1,opts:YN,i:"Answer Yes if you have already started."},
+ {k:"j_from",t:"date",l:"Work start date",req:1,w:"half",show:()=>N("403","400"),i:"The date in your contract, or the date you plan."},
+ {k:"j_to",t:"date",l:"Work end date",req:1,w:"half",chk:chkAfter("j_from","This date can't be before the start date."),show:()=>N("403","400"),i:"The date in your contract, or the date you plan."},
+ {k:"j_pay",t:"text",l:"What will you be paid, and by whom?",req:1,show:()=>N("403","400"),i:"For example “A$1,200 a week, by the Australian business”."},
+ {k:"j_skill",t:"textarea",l:"What special skill or knowledge do you bring for this work?",req:1,show:()=>N("400"),i:"In your own words. Only what is true for you."},
+ {k:"j_ins",t:"radio",l:"Do you have health insurance for your stay?",req:1,opts:YN,show:()=>N("403","400"),i:"If Yes, please send us the certificate."}
+]},
+{id:"nzf",title:"Your New Zealand family member",intro:"The New Zealand citizen whose family member you are. Their passport gives us most details.",show:()=>N("461"),fields:[
+ {k:"n_rel",t:"select",l:"How are they related to you?",req:1,w:"half",opts:["Husband or wife","De facto partner","Parent","Step-parent","Other"],i:"The New Zealand citizen is your…"},
+ {k:"n_mob",t:"tel",l:"Their mobile number",req:1,w:"half",i:"For example 0412 345 678."},
+ {k:"n_same",t:"radio",l:"Do they live at the same address as you?",req:1,opts:YN,i:"The address you gave on the second page."},
+ {k:"n_addr",t:"text",l:"Their address",req:1,show:eq("n_same","No"),i:"The full address with postcode and country."},
+ {k:"n_461",t:"radio",l:"Do you hold a subclass 461 visa now?",req:1,opts:YN,i:"Your visa grant notice shows it."},
+ {k:"n_still",t:"radio",l:"Are you still part of this person's family unit?",req:1,opts:YN,show:eq("n_461","Yes"),i:"Answer No if the relationship has ended."},
+ {k:"n_met",t:"text",l:"When and where did you meet, and when did you start living together?",req:1,show:d=>/wife|partner/.test(d.n_rel||""),i:"Give dates and places."},
+ {k:"n_apart",t:"radio",l:"Have you lived apart at any time?",req:1,opts:YN,show:d=>/wife|partner/.test(d.n_rel||""),i:"Include time in different countries."},
+ {k:"n_apart_det",t:"textarea",l:"The dates and the reason",req:1,show:d=>/wife|partner/.test(d.n_rel||"")&&d.n_apart==="Yes",i:"One line for each period."},
+ {k:"n_occ",t:"text",l:"Your occupation",req:1,w:"half",i:"What you do now."},
+ {k:"n_ins",t:"radio",l:"Do you have health insurance?",req:1,opts:YN,i:"If Yes, please send us the certificate."},
+ {k:"n_lived",t:"textarea",l:"Countries (other than Australia) where you, or anyone included, stayed more than 3 months in a row in the last 5 years",i:"Leave it empty if there are none. One line for each country, with dates."}
+]},
+{id:"pspon",title:"Your sponsor in Australia",intro:"The family member who sponsors you. Their passport and citizenship papers give us most details.",show:()=>PARENT()||N("870","838"),fields:[
+ {k:"q_name",t:"text",l:"Sponsor's full name",req:1,w:"half",i:"As in their passport."},
+ {k:"q_rel",t:"select",l:"The sponsor is your",req:1,w:"half",opts:["Son","Daughter","Stepson","Stepdaughter","Son-in-law","Daughter-in-law","Brother or sister","Niece or nephew","Other relative"],i:"How they are related to you."},
+ {k:"q_mob",t:"tel",l:"Sponsor's mobile number",req:1,w:"half",i:"For example 0412 345 678."},
+ {k:"q_email",t:"email",l:"Sponsor's email address",req:1,w:"half",i:"The Department may write to them."},
+ {k:"q_addr",t:"text",l:"Sponsor's address in Australia",req:1,i:"The full address with postcode."},
+ {k:"q_since",t:"text",l:"When did they start living in Australia as a citizen or permanent resident?",req:1,w:"half",show:PARENT,i:"The month and year, for example June 2019."},
+ {k:"q_dep",t:"textarea",l:"How does this relative support you, and since when?",req:1,show:()=>N("838"),i:"For example food, rent and medicine since 2021, or money sent every month. Only what is true for you."},
+ {k:"q_stay",t:"select",l:"How long would you like to stay?",req:1,w:"half",opts:["3 years","5 years"],show:()=>N("870"),i:"The visa is for up to 3 or up to 5 years."},
+ {k:"q_fund",t:"textarea",l:"How will your stay be paid for, and what money do you have?",req:1,show:()=>N("870"),i:"For example your pension, savings and what your son will pay for. Please send the bank statements."}
+]},
+{id:"allkids",title:"All your children",intro:"Every son and daughter, including stepchildren, wherever they live and whatever their age. The Department counts them.",show:()=>PARENT()||N("870"),fields:[
+ {k:"kall",t:"repeat",item:"Child",add:"Add another child",min:1,fields:[
+  {k:"name",t:"text",l:"Full name",req:1,w:"half",i:"As in their passport or birth certificate."},
+  {k:"dob",t:"date",l:"Date of birth",req:1,w:"half",chk:chkPast,i:"Their exact date of birth."},
+  {k:"live",t:"select",opts:COUNTRIES,l:"Country where they live now",req:1,w:"half",i:"For example India."},
+  {k:"au",t:"select",l:"Australian immigration status",req:1,w:"half",opts:STATUS_AU.slice(0,5),i:"Choose ‘Not in Australia’ if they live overseas and hold no Australian visa."}]},
+ {k:"prevm",t:"radio",l:"Have you, or your partner, been married or in a de facto relationship with anyone else before?",req:1,opts:YN,def:"No",show:PARENT,i:"The parent visa application asks this."},
+ {k:"prevm_l",t:"repeat",item:"Earlier relationship",add:"Add another",min:1,show:d=>PARENT()&&d.prevm==="Yes",fields:PREV_FIELDS}
+]},
+{id:"pwork",title:"Your work",intro:"",show:PARENT,fields:[
+ {k:"x_now",t:"select",l:"What do you do now?",req:1,w:"half",opts:["Retired","Employed","Own business or farm","Home duties","Other"],i:"Your situation today."},
+ {k:"x_hist",t:"textarea",l:"Your work in the last 10 years: job, employer, place and dates",req:1,i:"One line for each job. Write “none” if you did not work."}
+]},
+{id:"child",title:"The child",intro:"The birth certificate and passport give us the child's name and date of birth.",show:()=>N("CHD"),fields:[
+ {k:"k_new",t:"select",l:"Which child is this?",req:1,w:"half",opts:["A baby born after we applied","Another child of mine","A stepchild","An adopted child"],i:"The child you want to add to your application."},
+ {k:"k_pp",t:"radio",l:"Does the child have a passport?",req:1,opts:YN,i:"If No, tell us when you expect it."},
+ {k:"k_pp_when",t:"text",l:"When do you expect the passport?",req:1,w:"half",show:eq("k_pp","No"),i:"For example “applied, about 20 January 2027”."},
+ {k:"k_loc",t:"radio",l:"Is the child in Australia now?",req:1,opts:YN,i:"Where the child is today."},
+ {k:"k_loc_det",t:"text",l:"Which country, and who does the child live with?",req:1,show:eq("k_loc","No"),i:"For example “India, with my parents”."},
+ {k:"k_visa",t:"text",l:"Does the child have an Australian visa? Which one?",show:eq("k_loc","Yes"),i:"Leave it empty if you are not sure. We will check."},
+ {k:"k_oth",t:"radio",l:"Is the child's other parent in this application too?",req:1,opts:YN,i:"Your husband, wife or partner."},
+ {k:"k_oth_det",t:"text",l:"The other parent's name, where they live, and whether they agree",req:1,show:eq("k_oth","No"),i:"Their written permission is usually needed for a child under 18."},
+ {k:"k_cus",t:"radio",l:"Does anyone else have custody, access or guardianship rights for the child?",req:1,opts:YN,def:"No",i:"For example under a court order. Please send us the order."},
+ {k:"k_cus_det",t:"text",l:"Who, and what rights?",req:1,show:eq("k_cus","Yes"),i:"Their name and relationship to the child."}
+]},
+{id:"rrv",title:"Your time in and out of Australia",intro:"",show:()=>N("155"),fields:[
+ {k:"y_2",t:"radio",l:"Have you lived in Australia for at least 2 of the last 5 years as a permanent resident?",req:1,opts:["Yes","No","Not sure"],i:"All the days together. If you are not sure, we will check."},
+ {k:"y_why",t:"textarea",l:"Why were you outside Australia, and what are your ties here?",req:1,show:d=>["No","Not sure"].includes(d.y_2),i:"For example your job, business, home or family in Australia. Only what is true for you."},
+ {k:"y_trip",t:"text",l:"When do you plan to travel next?",i:"Optional. For example “15 February 2027, India”."}
+]},
+{id:"addr",title:"Address history",intro:"",introFn:d=>"Every address in the last "+(N("CIT")?5:10)+" years since you turned 16, with no gaps. Your current address is already there, so start with the one before it.",show:()=>OLD()&&!isP2()||PARENT()||N("870","CIT","838"),fields:[
+ {k:"ah_all",t:"radio",l:()=>"Have you lived at your current address for the whole of the last "+(N("CIT")?5:10)+" years?",req:1,opts:YN,i:"If you turned 16 less than 10 years ago, count from your 16th birthday."},
  {k:"ah",t:"repeat",item:"Earlier address",add:"Add another address",min:1,show:eq("ah_all","No"),fields:[
   {k:"who",t:"checks",l:"Who lived here?",req:1,opts:who,i:"Tick you and anyone included who lived here with you."},
   {k:"from",t:"date",l:"From",req:1,w:"half",chk:chkPast,i:"The date you moved in."},
@@ -602,7 +728,7 @@ const SECTIONS=[
   {k:"post",t:"text",l:"Postcode",req:1,w:"half",chk:chkPost((d,it)=>it&&it.country),i:"Australian postcodes have 4 digits; Indian PIN codes have 6 digits."}]},
  {k:"ah_fam",t:"textarea",l:"Addresses of your included family members that were different from yours, with dates",show:d=>hasFam(d),i:"Optional if they always lived with you. One line for each address."}
 ]},
-{id:"travel",title:"Travel",intro:"",introFn:d=>isP2()?"Trips since your temporary partner visa was granted.":"Trips in the last 10 years since you turned 16, for you and anyone included.",fields:[
+{id:"travel",title:"Travel",intro:"",show:()=>OLD()||PARENT()||N("870","CIT","838"),introFn:d=>isP2()?"Trips since your temporary partner visa was granted.":"Trips in the last 10 years since you turned 16, for you and anyone included.",fields:[
  {k:"trav",t:"radio",l:()=>isP2()?"Have you, or anyone included, visited any country since your temporary partner visa was granted?":"In the last 10 years, have you or anyone included visited any country outside the country you lived in at the time?",req:1,opts:YN,i:"Include holidays, trips home, work trips and stopovers of a day or more."},
  {k:"trips",t:"repeat",item:"Trip",add:"Add another trip",min:1,show:eq("trav","Yes"),fields:TRIP_FIELDS(who)},
  {k:"s_lived",t:"radio",l:"Has your sponsor lived in any country for more than 12 months in total in the last 10 years?",req:1,opts:YN,show:()=>isP1(),i:"Australia counts. The sponsorship form asks this."},
@@ -610,13 +736,15 @@ const SECTIONS=[
  {k:"s_trav",t:"radio",l:"Has your sponsor visited any country in the last 10 years?",req:1,opts:YN,show:()=>isP1(),i:"The sponsorship form asks for each trip."},
  {k:"s_trips",t:"repeat",item:"Sponsor's trip",add:"Add another trip",min:1,show:d=>isP1()&&d.s_trav==="Yes",fields:TRIP_FIELDS(null)}
 ]},
-{id:"visas",title:"Visa history",intro:"",fields:[
+{id:"visas",title:"Visa history",intro:"",show:()=>!N("BVB","CIT"),fields:[
  {k:"v_refused",t:"radio",l:"Has anyone in this application ever had a visa refused or cancelled, for Australia or any other country?",req:1,opts:YN,def:"No",i:"Include refusals for countries like Canada, the UK or the USA. Please upload the refusal letter."},
  {k:"v_refused_det",t:"textarea",l:"Give details of each refusal or cancellation",req:1,show:eq("v_refused","Yes"),i:"Who, which country, type of visa, the date and the reason given."},
  {k:"v_comply",t:"radio",l:"Has anyone in this application ever broken a visa condition or stayed after a visa ended, in any country?",req:1,opts:YN,def:"No",i:"For example working more hours than allowed or overstaying."},
  {k:"v_comply_det",t:"textarea",l:"What happened?",req:1,show:eq("v_comply","Yes"),i:"Who, which country, the dates and what happened."}
 ]},
-{id:"character",title:"Character declarations",intro:"Please read each question. They apply to you and everyone included in your application, in any country. We've put the usual answer – change any that apply.",fields:hcFields("c")},
+{id:"health",title:"Health declarations",intro:"Please read each question. They apply to you and everyone included in your application. We've put the usual answer – change any that apply.",show:()=>PARENT()||N("870","838","CHD"),fields:hcFields("h")},
+{id:"healthw",title:"Health declarations",intro:"Please read each question. They apply to you and everyone included in your application. We've put the usual answer – change any that apply.",show:()=>N("462","417","407","461","494","403","400"),fields:hcFields("h",null,Q_HEALTH_WORK)},
+{id:"character",title:"Character declarations",show:()=>!N("BVB","BVE"),intro:"Please read each question. They apply to you and everyone included in your application, in any country. We've put the usual answer – change any that apply.",fields:hcFields("c")},
 {id:"scharacter",title:"Your sponsor's character declarations",intro:"Your sponsor must read and answer these questions. The Department may share convictions with you as the visa applicant.",show:()=>isP1(),fields:hcFields("s","your sponsor")},
 {id:"docs",title:"Upload documents",intro:"We take many details from your documents, so we did not ask for them here. Upload them now if you have them handy, or email them to us.",fields:[
  {k:"up_q",t:"radio",l:"Would you like to upload any documents now?",req:1,opts:YN,i:"Uploading is optional. You can also email your documents to visa@uprightmigration.com.au with your name in the subject line."},
@@ -624,13 +752,13 @@ const SECTIONS=[
  {k:"_up",t:"upload",show:eq("up_q","Yes")}
 ]},
 {id:"declare",title:"Declaration",intro:"Please read and confirm.",fields:[
- {k:"decl",t:"confirm",l:"I confirm that",req:1,stmts:[
+ {k:"decl",t:"confirm",l:"I confirm that",req:1,get stmts(){return [
   "The answers in this questionnaire are true, correct and complete, for me and everyone included.",
-  "I have read, or had explained to me, the Australian values statement and the Life in Australia booklet, and I agree to respect Australian values (everyone 18 or over in my application).",
+  ...(N("BVB","BVE","CIT","CHD")?[]:["I have read, or had explained to me, the Australian values statement and the Life in Australia booklet, and I agree to respect Australian values (everyone 18 or over in my application)."]),
   "I agree to give my fingerprints and photo if the Department asks for them.",
   "I will tell Upright Migration Consultants straight away if anything changes, including my address, job, relationship status or family.",
-  "I consent to Upright Migration Consultants using this information and my documents to prepare and lodge my visa application, and to answer the application's declarations on my behalf based on what I have told them."],
-  box:"I have read and agree to all of the statements above",i:"Your visa application includes legal declarations. Giving false or misleading information is a serious offence and can lead to refusal or cancellation of your visa."},
+  "I consent to Upright Migration Consultants using this information and my documents to prepare and lodge my application, and to answer the application's declarations on my behalf based on what I have told them."];},
+  box:"I have read and agree to all of the statements above",i:"Your application includes legal declarations. Giving false or misleading information is a serious offence and can lead to refusal, or cancellation of a visa."},
  {k:"s_decl",t:"confirm",l:"My sponsor confirms that",req:1,show:()=>isPar(),stmts:["The answers about the sponsor are true, correct and complete, and the sponsor has read them.","The sponsor agrees that we use them to prepare the application and the sponsorship."],box:"My sponsor has read and agrees to these statements",i:"Please show this form to your sponsor before you tick."},
  {k:"sig",t:"text",l:"Type your full name as your signature",req:1,w:"half",chk:chkSig(d=>d.name),i:"Type your name exactly as you gave it on the first page. This has the same effect as signing."}
 ]}
@@ -643,16 +771,24 @@ const DOCS=[
  {k:"invite",n:"Invitation letter and state nomination letter",show:()=>isGsm()},
  {k:"sa",n:"Skills assessment",show:()=>isGsm()},
  {k:"english",n:"English test score reports (yours, and your partner's if included)",show:()=>isGsm()},
- {k:"quals",n:"Qualifications and transcripts",show:()=>!isP1()},
- {k:"cv",n:"Resume (yours, and your partner's if included)",show:()=>!isP1()},
- {k:"work",n:"Job letters, payslips and contracts",show:()=>!isP1()},
+ {k:"b_tix",n:"Travel booking and proof of the reason for the trip",show:()=>N("BVB")},
+ {k:"birth",n:"Birth certificate",show:()=>N("CIT","CHD","804","143")},
+ {k:"lic",n:"Australian driver licence",show:()=>N("CIT")},
+ {k:"plan",n:"Training plan, contract, nomination or invitation letter",show:()=>N("407","494","403","400")},
+ {k:"swork",n:"Payslips and employer form for specified work",show:()=>N("462","417")},
+ {k:"reg",n:"Registration or invitation letter",show:()=>N("462")},
+ {k:"funds",n:"Bank statements",show:()=>N("462","417","870","838")},
+ {k:"psp",n:"Sponsor's passport and proof of citizenship or residence",show:()=>PARENT()||N("870","461","838")},
+ {k:"quals",n:"Qualifications and transcripts",show:()=>(OLD()&&!isP1())||N("462","417","407")},
+ {k:"cv",n:"Resume (yours, and your partner's if included)",show:()=>(OLD()&&!isP1())||N("407","403","400")},
+ {k:"work",n:"Job letters, payslips and contracts",show:()=>(OLD()&&!isP1())||N("407","403","400")},
  {k:"tax",n:"Notices of assessment",show:()=>is191()},
  {k:"marriage",n:"Marriage certificate or relationship registration",show:d=>isPar()||d.rel==="Married"},
  {k:"rel",n:"Relationship evidence (photos, joint accounts, bills, lease)",show:()=>isPar()},
  {k:"f888",n:"Form 888 from your witnesses",show:()=>isPar()},
  {k:"spon",n:"Sponsor's passport and proof of citizenship or residence",show:()=>isPar()},
  {k:"divorce",n:"Divorce or death certificates",show:d=>d.prev_a==="Yes"||d.prev_s==="Yes"},
- {k:"police",n:"Police certificates"},
+ {k:"police",n:"Police certificates",show:()=>!N("BVB","BVE")},
  {k:"family",n:"Family members' passports and birth certificates",show:hasFam},
  {k:"refusal",n:"Visa refusal or cancellation letters",show:eq("v_refused","Yes")},
  {k:"other",n:"Other documents"}
@@ -834,7 +970,7 @@ function renderSend(secs){
       <ol class="nxt">
         <li><b>Copy on its way</b><span>We've emailed a copy of your answers to <b>${esc(data.email)}</b>.</span></li>
         <li><b>We review everything</b><span>Our team checks your answers against your documents and contacts you if anything else is needed.</span></li>
-        <li><b>Your visa application</b><span>We prepare your visa application and let you know before we lodge it.</span></li>
+        <li><b>Your application</b><span>We prepare your application and let you know before we lodge it.</span></li>
       </ol></div>
     <p class="help-line rise d2">Questions? Call <a href="tel:0396209100">03 9620 9100</a> or email <a href="mailto:${OFFICE_EMAIL}">${OFFICE_EMAIL}</a>.</p>
     <p class="status" id="status" role="status"></p>
@@ -1103,6 +1239,7 @@ function applyPrefill(p){
   if(meta.stream&&!data.loc){if(/^In Australia/i.test(meta.stream))data.loc="Yes";else if(/^Outside/i.test(meta.stream))data.loc="No";}
   applyDefaults();
   document.getElementById("heroEyebrow").textContent=visaTitle();
+  if(!OLD()&&!PARENT()&&!N("CIT","870","838")){const h=document.getElementById("heroTitle"),l=[...document.querySelectorAll("li")].find(x=>/^Answer the questions/.test(x.textContent));if(l&&l.lastChild)l.lastChild.textContent=h.dataset.short;}
   if(meta.name)document.getElementById("heroTitle").textContent=`${meta.name.split(" ")[0]}, your ${visaName()} questionnaire`;
 }
 function start(){
