@@ -892,7 +892,7 @@ form.addEventListener("keydown",e=>{
   if(!geoBox||e.target!==geoEl)return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=geoRes.length;geoAct=e.key==="ArrowDown"?(geoAct+1)%n:(geoAct-1+n)%n;geoShow(geoEl);}
   else if(e.key==="Enter"&&geoAct>=0){e.preventDefault();geoPick(geoAct);}
-  else if(e.key==="Escape")geoClose();
+  else if(e.key==="Escape"){e.preventDefault();geoClose();}
 });
 form.addEventListener("mousedown",e=>{const b=e.target.closest&&e.target.closest("[data-gi]");if(b){e.preventDefault();geoPick(+b.dataset.gi);}});
 form.addEventListener("focusout",e=>{if(e.target===geoEl)setTimeout(()=>{if(document.activeElement!==geoEl)geoClose();},150);});

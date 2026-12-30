@@ -479,7 +479,9 @@ const SECTIONS=[
  {k:"cont",t:"radio",l:"Is your new course a continuation of study or training you started outside Australia?",req:1,opts:YN,i:"For example, a twinning or articulation program where the first part was done in your home country. Most applicants answer No."},
  {k:"closure",t:"radio",l:"Are you applying because your Australian college or university closed?",req:1,opts:YN,i:"Answer Yes only if your previous education provider shut down or stopped offering your course, and you have been moved to a new provider for that reason."},
  {k:"funded",t:"radio",l:"Is your study paid for (partly or fully) by an Australian Government scholarship or training scheme?",req:1,opts:YN,i:"For example Australia Awards or a Commonwealth-funded scheme. Family support, bank loans and private scholarships are not included here – answer No for those."},
- {k:"funded_det",t:"text",l:"Name of the scholarship or scheme",req:1,show:eq("funded","Yes"),i:"Write the name of the scholarship or scheme. Please upload the scholarship letter in the documents step."}
+ {k:"funded_det",t:"text",l:"Name of the scholarship or scheme",req:1,show:eq("funded","Yes"),i:"Write the name of the scholarship or scheme. Please upload the scholarship letter in the documents step."},
+ {k:"fgov",t:"radio",l:"Is your study paid for (partly or fully) by the government of another country?",req:1,opts:YN,i:"For example a scholarship from your home country's government. Family support and bank loans are not included here – answer No for those."},
+ {k:"fgov_det",t:"text",l:"Which government, and the name of the scholarship",req:1,show:eq("fgov","Yes"),i:"Please upload the scholarship letter in the documents step."}
 ]},
 {id:"personal",title:"Personal details",intro:"These questions are about you personally. Your passport doesn't show these answers.",fields:[
  {k:"rel",t:"select",l:"Relationship status",req:1,w:"half",opts:["Never married","Engaged","Married","De facto","Separated","Divorced","Widowed"],i:"Choose your status today. ‘De facto’ means you live with a partner in a genuine relationship but are not married."},
@@ -582,6 +584,7 @@ const SECTIONS=[
  {k:"cur_emp",t:"radio",l:"Are you currently working?",req:1,opts:YN,i:"Include full-time, part-time and casual work, self-employment, family business and internships, in Australia or any other country."},
  {k:"cur_jobs",t:"repeat",item:"Current job",add:"Add another current job",min:1,show:eq("cur_emp","Yes"),fields:[
   {k:"employer",t:"text",l:"Employer or business name",req:1,w:"half",i:"The name of the organisation you work for now."},
+  {k:"ind",t:"text",l:"Type of industry",w:"half",i:"Optional. What the business does, for example retail, hospitality, farming or IT."},
   {k:"role",t:"text",l:"Your job title",req:1,w:"half",i:"For example Kitchen Hand or Support Worker."},
   {k:"from",t:"date",l:"Start date",req:1,w:"half",chk:chkPast,i:"The exact date you started this job, from your job letter or first payslip."},
   {k:"hours",t:"select",l:"Type of work",req:1,w:"half",opts:["Full-time","Part-time","Casual","Self-employed"],i:"How you are employed in this job."},
@@ -592,6 +595,7 @@ const SECTIONS=[
  {k:"prev_emp",t:"radio",l:d=>d.cur_emp==="Yes"?"Apart from your current job, have you had any previous jobs since leaving school, in any country?":"Have you worked since leaving school, in any country?",req:1,opts:YN,show:d=>!!d.cur_emp,i:"Include paid work, self-employment, family business, internships, unpaid work and volunteering. Part-time and casual jobs count."},
  {k:"jobs",t:"repeat",item:"Previous job",add:"Add another previous job",min:1,show:eq("prev_emp","Yes"),fields:[
   {k:"employer",t:"text",l:"Employer or business name",req:1,w:"half",i:"The name of the organisation you worked for."},
+  {k:"ind",t:"text",l:"Type of industry",w:"half",i:"Optional. What the business does, for example retail, hospitality, farming or IT."},
   {k:"role",t:"text",l:"Your job title",req:1,w:"half",i:"For example Enrolled Nurse or Kitchen Hand."},
   {k:"from",t:"date",l:"Start date",req:1,w:"half",chk:chkPast,i:"The exact start date from your job letter or payslips."},
   {k:"to",t:"date",l:"End date",req:1,w:"half",chk:chkAfter("from","The end date can't be before the start date."),i:"The exact date you left."},
@@ -991,7 +995,7 @@ form.addEventListener("keydown",e=>{
   if(!geoBox||e.target!==geoEl)return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=geoRes.length;geoAct=e.key==="ArrowDown"?(geoAct+1)%n:(geoAct-1+n)%n;geoShow(geoEl);}
   else if(e.key==="Enter"&&geoAct>=0){e.preventDefault();geoPick(geoAct);}
-  else if(e.key==="Escape")geoClose();
+  else if(e.key==="Escape"){e.preventDefault();geoClose();}
 });
 form.addEventListener("mousedown",e=>{const b=e.target.closest&&e.target.closest("[data-gi]");if(b){e.preventDefault();geoPick(+b.dataset.gi);}});
 form.addEventListener("focusout",e=>{if(e.target===geoEl)setTimeout(()=>{if(document.activeElement!==geoEl)geoClose();},150);});

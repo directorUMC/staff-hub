@@ -509,6 +509,8 @@ const SECTIONS=[
  {k:"longer",t:"radio",l:"Would you like to apply for a longer visa that allows several visits over a few years?",req:1,opts:["Yes – a longer visa","No – just for this trip","Please advise me"],show:eq("parent","Yes"),i:"A longer Visitor visa for parents can allow several visits over a few years. The Department decides the final length. Health insurance is needed for every visit."},
  {k:"pv",t:"radio",l:"Have you applied for an Australian parent visa (for example subclass 103, 143, 173, 804 or 864)?",req:1,opts:YN,show:eq("parent","Yes"),i:"The Visitor application asks this of parents. Answer Yes if a parent visa application has been lodged for you, even if it is still waiting in the queue."},
  {k:"pv_det",t:"text",l:"Which parent visa and when was it lodged?",req:1,show:d=>d.parent==="Yes"&&d.pv==="Yes",i:"For example “Contributory Parent visa (143) – lodged March 2023”."},
+ {k:"multi",t:"radio",l:"Do you plan to enter Australia more than once on this visa?",req:1,opts:YN,def:"No",i:"For example a side trip to New Zealand or Fiji and back during your stay."},
+ {k:"multi_det",t:"text",l:"Why, and the rough dates",req:1,show:eq("multi","Yes"),i:"For example “5 days in Fiji in April with my daughter's family, then back to Melbourne”."},
  {k:"study",t:"radio",l:"Do you plan to do any study or training in Australia?",req:1,opts:YN,i:"A Visitor visa allows study or training for no more than 3 months in total. Most visitors answer No."},
  {k:"study_det",t:"text",l:"What will you study, where, and for how long?",req:1,show:eq("study","Yes"),i:"For example “English conversation class, 6 weeks”."},
  {k:"stay",t:"select",l:"Where will you stay in Australia?",req:1,w:"half",opts:["With my family or friends","Hotel or rented accommodation","Accommodation in a tour package","Other"],i:"Tell us where you will live during the visit."},
@@ -643,6 +645,8 @@ const SECTIONS=[
   {k:"reason",t:"select",l:"Reason for the trip",req:1,w:"half",opts:["Holiday","Visiting family or friends","Work or business","Study","Transit","Other"],i:"The main reason for the trip."},
   {k:"from",t:"date",l:"Date arrived there",req:1,w:"half",chk:chkPast,i:"The exact date from your passport stamp or ticket."},
   {k:"to",t:"date",l:"Date left",req:1,w:"half",chk:chkAfter("from","The date you left can't be before the date you arrived."),i:"The exact date you left that country."}]},
+ {k:"v_other",t:"radio",l:"Do you hold, or have you ever held, a visa for any other country?",req:1,opts:YN,i:"For example Canada, the UK, the USA, New Zealand or the Schengen countries."},
+ {k:"v_other_det",t:"textarea",l:"Which country, type of visa and dates",req:1,show:eq("v_other","Yes"),i:"One line for each visa, for example “UK visitor visa, May to November 2024”. Please upload a copy if you have one."},
  {k:"v_refused",t:"radio",l:d=>d.applied_au==="Yes"?"Apart from what you told us above, have you ever had a visa refused or cancelled for any country?":"Have you ever had a visa refused or cancelled for any country?",req:1,opts:YN,i:"Include refusals for Australia and for countries like Canada, the UK, the USA or New Zealand. Please upload the refusal letter. A past refusal doesn't stop you applying, but it must be declared."},
  {k:"v_refused_det",t:"textarea",l:"Give details of each refusal or cancellation",req:1,show:eq("v_refused","Yes"),i:"Which country, type of visa, the date and the reason given in the letter."},
  {k:"v_comply",t:"radio",l:"Have you ever broken a visa condition or stayed after your visa ended, in any country?",req:1,opts:YN,i:"For example working when it wasn't allowed, or overstaying. Being honest here is important."},
@@ -1012,7 +1016,7 @@ form.addEventListener("keydown",e=>{
   if(!geoBox||e.target!==geoEl)return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=geoRes.length;geoAct=e.key==="ArrowDown"?(geoAct+1)%n:(geoAct-1+n)%n;geoShow(geoEl);}
   else if(e.key==="Enter"&&geoAct>=0){e.preventDefault();geoPick(geoAct);}
-  else if(e.key==="Escape")geoClose();
+  else if(e.key==="Escape"){e.preventDefault();geoClose();}
 });
 form.addEventListener("mousedown",e=>{const b=e.target.closest&&e.target.closest("[data-gi]");if(b){e.preventDefault();geoPick(+b.dataset.gi);}});
 form.addEventListener("focusout",e=>{if(e.target===geoEl)setTimeout(()=>{if(document.activeElement!==geoEl)geoClose();},150);});

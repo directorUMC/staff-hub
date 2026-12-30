@@ -397,6 +397,8 @@ const SECTIONS=[
  {k:"p_addr",t:"textarea",l:"Their addresses that were different, with dates",req:1,show:d=>pInc(d)&&d.p_same==="No",i:"List each address with the dates they lived there, for the last 10 years."},
  {k:"p_trav",t:"textarea",l:"Their trips outside their home country in the last 10 years (if different from yours)",show:pInc,i:"Country and dates for each trip they took without you. Leave blank if their travel was the same as yours."},
  {k:"p_afp",t:"select",l:"Has your partner applied for an Australian police check (AFP) in the last 12 months?",req:1,w:"half",opts:["Yes","No – not yet"],show:pInc,i:"Everyone aged 16 or over in the application needs an AFP check applied for at least one day before we lodge."},
+ {k:"p_afp_d",t:"date",l:"Date your partner applied for the AFP check",w:"half",chk:chkPast,show:d=>pInc(d)&&/^Yes/.test(d.p_afp||""),i:"Optional. The date on the AFP receipt. The application asks for it."},
+ {k:"p_afp_r",t:"text",l:"AFP reference number",w:"half",show:d=>pInc(d)&&/^Yes/.test(d.p_afp||""),i:"Optional. The reference number on the AFP receipt or certificate."},
  {k:"p_cob",t:"text",l:"Partner's country of birth",req:1,w:"half",show:pNon,i:"The country where they were born, for example India. We may have filled this in from your documents – please check it."},
  {k:"p_citz",t:"text",l:"Partner's citizenship",req:1,w:"half",show:pNon,i:"The country they are a citizen of."},
  {k:"p_lives",t:"text",l:"Country where your partner lives now",req:1,w:"half",show:pNon,i:"The country they live in today."},
@@ -416,6 +418,8 @@ const SECTIONS=[
   {k:"same",t:"radio",l:"Has this child lived at the same addresses as you in the last 10 years?",req:1,opts:YN,show:it("inc","Yes"),i:"Choose No if any of their addresses were different."},
   {k:"addr_det",t:"textarea",l:"Their addresses that were different, with dates",req:1,show:(d,x)=>x&&x.inc==="Yes"&&x.same==="No",i:"List each address with the dates they lived there."},
   {k:"afp",t:"select",l:"Has this child applied for an AFP police check in the last 12 months?",req:1,w:"half",opts:["Yes","No – not yet","Not needed – under 16"],show:it("inc","Yes"),i:"Children aged 16 or over need an AFP check applied for at least one day before we lodge."},
+  {k:"afp_d",t:"date",l:"Date of the AFP request",w:"half",chk:chkPast,show:(d,x)=>!!x&&x.inc==="Yes"&&/^Yes/.test(x.afp||""),i:"Optional. The date on the AFP receipt."},
+  {k:"afp_r",t:"text",l:"AFP reference number",w:"half",show:(d,x)=>!!x&&x.inc==="Yes"&&/^Yes/.test(x.afp||""),i:"Optional. The reference number on the AFP receipt or certificate."},
   {k:"cob",t:"text",l:"Country of birth",req:1,w:"half",show:(d,x)=>x&&(x.inaus==="No"||x.inc==="No"),i:"The country where they were born."},
   {k:"citz",t:"text",l:"Citizenship",req:1,w:"half",show:(d,x)=>x&&(x.inaus==="No"||x.inc==="No"),i:"The country they are a citizen of."},
   {k:"lives",t:"text",l:"Country where they live now",req:1,w:"half",show:(d,x)=>x&&(x.inaus==="No"||x.inc==="No"),i:"The country they live in today."}]}
@@ -424,9 +428,12 @@ const SECTIONS=[
  {k:"hx",t:"radio",l:"Have you had a health examination for an Australian visa in the last 12 months?",req:1,opts:YN,i:"This is a medical examination with a Bupa Medical Visa Services clinic or panel doctor for an Australian visa. Answer No if your last one was more than 12 months ago."},
  {k:"hap",t:"text",l:"HAP ID, if you know it",w:"half",show:eq("hx","Yes"),i:"Your HAP ID is an 8-digit number on your health examination referral letter or in your ImmiAccount. Leave blank if you don't have it and we'll find it."},
  {k:"afp",t:"select",l:"Have you applied for an Australian Federal Police (AFP) check in the last 12 months?",req:1,opts:["Yes – I have applied or have the certificate","No – not yet"],i:"The 485 needs proof that you applied for an AFP National Police Check at least one day before your application is lodged. If you apply on the same day we lodge, the visa may be refused. Please upload the certificate or the application receipt."},
+ {k:"afp_d",t:"date",l:"Date you applied for the AFP check",w:"half",chk:chkPast,show:d=>/^Yes/.test(d.afp||""),i:"Optional. The date on the AFP receipt. The application asks for it."},
+ {k:"afp_r",t:"text",l:"AFP reference number",w:"half",show:d=>/^Yes/.test(d.afp||""),i:"Optional. The reference number on the AFP receipt or certificate."},
  {k:"_afp",t:"note",warn:1,show:d=>/^No/.test(d.afp||""),l:"Please apply for your AFP police check now at afp.gov.au (National Police Check, code 33 – Immigration/Citizenship) and send us the receipt. It must be applied for at least one day before we lodge your 485 application. If it is applied for on the same day we lodge, your visa may be refused."},
  {k:"_afp2",t:"note",warn:1,show:d=>/^Yes/.test(d.afp||""),l:"Important: your AFP check must have been applied for at least one day before we lodge your application. If it was applied for on the same day, your visa may be refused. Please make sure we have your receipt or certificate."},
  {k:"ins",t:"select",l:"Do you have health insurance for your 485 visa?",req:1,opts:["Yes – Overseas Visitor Health Cover (OVHC)","I only have student cover (OSHC)","Not yet"],i:"Student cover (OSHC) is not accepted for the 485. You need Overseas Visitor Health Cover (OVHC) that starts on or before the date we lodge. We can arrange this for you."},
+ {k:"ins_co",t:"text",l:"Name of the insurer",w:"half",show:d=>/^Yes/.test(d.ins||""),i:"Optional. For example Bupa, Medibank, Allianz Care or nib. It is on your certificate."},
  {k:"_ins",t:"note",show:d=>d.ins&&!/^Yes/.test(d.ins),l:"No worries, we can arrange your 485 visa health insurance for you. Please ask our team."}
 ]},
 {id:"study",title:"Study and English",intro:"Your completion letter, transcript and English test report give us most of the details.",fields:[
