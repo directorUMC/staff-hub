@@ -318,9 +318,12 @@ const NO_FAM=["Never married","Engaged"];
 const famApplies=d=>!NO_FAM.includes(d.rel);
 const hasPartner=d=>d.rel==="Married"||d.rel==="De facto";
 const worked=d=>d.cur_emp==="Yes"||d.prev_emp==="Yes";
-const hasFam=d=>famApplies(d)&&d.fam_inc==="Yes";
+/* the questions about family open only for a client who has a partner or children (director, 30 Dec 2026) */
+const hasKids=d=>d.kids==="Yes"||(!d.kids&&Array.isArray(d.inc)&&d.inc.some(isKid));
+const anyFam=d=>famApplies(d)&&(hasPartner(d)||hasKids(d));
+const hasFam=d=>anyFam(d)&&d.fam_inc==="Yes";
 const KIDS=["Son","Daughter","Stepson","Stepdaughter"];
-const relpOpts=d=>(d.rel==="Married"?["Spouse (married)"]:d.rel==="De facto"?["De facto partner"]:[]).concat(KIDS);
+const relpOpts=d=>(d.rel==="Married"?["Spouse (married)"]:d.rel==="De facto"?["De facto partner"]:[]).concat(hasKids(d)?KIDS:[]);
 const partnerIn=d=>hasFam(d)&&(d.inc||[]).some(x=>x&&/Spouse|De facto/.test(x.relp||""));
 const partnerOut=d=>hasPartner(d)&&!!d.fam_inc&&!partnerIn(d);
 const pWord=d=>d.rel==="Married"?"spouse":"de facto partner";
@@ -504,7 +507,8 @@ const SECTIONS=[
  {k:"hap",t:"text",l:"HAP ID, if you know it",w:"half",show:eq("hx","Yes"),i:"The 8-digit number on your health examination referral letter. Leave blank if you don't have it and we'll find it."}
 ]},
 {id:"family",title:"Partner and children",show:famApplies,intro:"",introFn:d=>hasPartner(d)?"Your ‘family unit’ means your partner (married or de facto) and your dependent children. Their passports and marriage or birth certificates give us most details.":"Your ‘family unit’ includes your dependent children. Their passports and birth certificates give us most details.",fields:[
- {k:"fam_inc",t:"radio",l:d=>hasPartner(d)?"Is your partner or any child included in this student visa application with you?":"Are any of your children included in this student visa application with you?",req:1,opts:YN,i:"Family members included in your application get a student dependant visa with the same end date as yours. Answer Yes if they are with you in Australia now as your dependant, or will come with you."},
+ {k:"kids",t:"radio",l:"Do you have any children, including stepchildren?",req:1,opts:YN,i:"Include every child, of any age, wherever they live."},
+ {k:"fam_inc",t:"radio",show:anyFam,l:d=>hasPartner(d)&&hasKids(d)?"Is your partner or any child included in this student visa application with you?":hasPartner(d)?"Is your partner included in this student visa application with you?":"Are any of your children included in this student visa application with you?",req:1,opts:YN,i:"Family members included in your application get a student dependant visa with the same end date as yours. Answer Yes if they are with you in Australia now as your dependant, or will come with you."},
  {k:"inc",t:"repeat",item:"Family member included",add:"Add another family member",min:1,show:hasFam,fields:[
   {k:"name",t:"text",l:"Full name",req:1,w:"half",i:"Their name as shown in their passport."},
   {k:"relp",t:"select",l:"Relationship to you",req:1,w:"half",opts:relpOpts,i:"How this person is related to you."},
@@ -536,8 +540,8 @@ const SECTIONS=[
  {k:"np_citz",t:"text",l:"Citizenship",req:1,w:"half",show:partnerOut,i:"The country they are a citizen of."},
  {k:"np_lives",t:"text",l:"Country where they live now",req:1,w:"half",show:partnerOut,i:"The country they live in today."},
  {k:"np_why",t:"textarea",l:"Why is your partner not included in this application?",show:partnerOut,i:"Optional. For example “staying in India to work” or “will apply separately later”. This helps us explain the application correctly."},
- {k:"fam_non",t:"radio",l:"Do you have any children who are NOT included in this application?",req:1,opts:YN,i:"Include every child of yours or your partner's, of any age, who is not applying with you. The Department must be told about them even if they are not coming to Australia."},
- {k:"non",t:"repeat",item:"Child not included",add:"Add another child",min:1,show:d=>famApplies(d)&&d.fam_non==="Yes",fields:[
+ {k:"fam_non",t:"radio",show:hasKids,l:"Do you have any children who are NOT included in this application?",req:1,opts:YN,i:"Include every child of yours or your partner's, of any age, who is not applying with you. The Department must be told about them even if they are not coming to Australia."},
+ {k:"non",t:"repeat",item:"Child not included",add:"Add another child",min:1,show:d=>famApplies(d)&&hasKids(d)&&d.fam_non==="Yes",fields:[
   {k:"fam",t:"text",l:"Family name",w:"half",i:"Optional. Their family name (surname), if they have one."},
   {k:"giv",t:"text",l:"Given names",req:1,w:"half",i:"Their given names."},
   {k:"relp",t:"select",l:"Relationship to you",req:1,w:"half",opts:KIDS,i:"How this person is related to you."},

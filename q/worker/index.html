@@ -315,10 +315,14 @@ const is186=()=>meta.visa==="186";
 const visaName=()=>"subclass "+(meta.visa||"482")+" visa";
 const KIDS=["Son","Daughter","Stepson","Stepdaughter"];
 const isKid=it=>!!it&&KIDS.includes(it.relp||"");
-const hasFam=d=>d.fam_inc==="Yes";
+/* the questions about family open only for a client who has a partner or children (director, 30 Dec 2026) */
+const hasKids=d=>d.kids==="Yes"||(!d.kids&&Array.isArray(d.inc)&&d.inc.some(isKid));
+const hasPtr=d=>d.rel==="Married"||d.rel==="De facto";
+const anyFam=d=>hasPtr(d)||hasKids(d);
+const hasFam=d=>anyFam(d)&&d.fam_inc==="Yes";
 const famNames=d=>(hasFam(d)&&Array.isArray(d.inc)?d.inc.map(x=>x&&x.name).filter(Boolean):[]);
 const partnerRel=d=>d.rel==="Married"?["Spouse (married)"]:d.rel==="De facto"?["De facto partner"]:[];
-const relpOpts=d=>partnerRel(d).concat(KIDS);
+const relpOpts=d=>partnerRel(d).concat(hasKids(d)?KIDS:[]);
 const yrsWork=()=>is186()?10:5;
 const QUALS=["Doctoral Degree","Masters Degree","Bachelor Honours Degree","Bachelor Degree","Graduate Diploma","Graduate Certificate","Associate Degree","Advanced Diploma","Diploma","Certificate IV","Certificate III","Certificate II","Certificate I","Trade qualification (overseas)","Senior Secondary (Year 12)","Year 10","Other"];
 const CUR_VISAS=["Skills in Demand / TSS visa (subclass 482)","Temporary Graduate visa (subclass 485)","Student visa (subclass 500)","Skilled Regional (subclass 494)","Working Holiday (subclass 417 or 462)","Bridging visa","Visitor visa","Other"];
@@ -460,7 +464,8 @@ const SECTIONS=[
  {k:"hap",t:"text",l:"HAP ID, if you know it",w:"half",show:eq("hx","Yes"),i:"Optional. The 8-digit number on your health examination letter."}
 ]},
 {id:"family",title:"Family",intro:"",introFn:d=>"Your partner and dependent children can be included in your "+visaName()+" application.",fields:[
- {k:"fam_inc",t:"radio",l:"Will your partner or any of your children be included in your visa application?",req:1,opts:YN,i:"Included family members get the same visa as you. Answer Yes if they will apply with you, whether they are in Australia or overseas."},
+ {k:"kids",t:"radio",l:"Do you have any children, including stepchildren?",req:1,opts:YN,i:"Include every child, of any age, wherever they live."},
+ {k:"fam_inc",t:"radio",l:d=>hasPtr(d)&&hasKids(d)?"Will your partner or any of your children be included in your visa application?":hasPtr(d)?"Will your partner be included in your visa application?":"Will any of your children be included in your visa application?",req:1,opts:YN,show:anyFam,i:"Included family members get the same visa as you. Answer Yes if they will apply with you, whether they are in Australia or overseas."},
  {k:"inc",t:"repeat",item:"Family member included",add:"Add another family member",min:1,show:hasFam,fields:[
   {k:"relp",t:"select",l:"Relationship to you",req:1,w:"half",opts:relpOpts,i:"How this person is related to you. Partners show here once your relationship status is Married or De facto."},
   {k:"name",t:"text",l:"Full name (as in their passport)",req:1,w:"half",i:"For example Harpreet Singh."},
@@ -483,8 +488,8 @@ const SECTIONS=[
   {k:"en_det",t:"text",l:"Test, date, reference and scores – or the course, school and dates",req:1,show:(d,it)=>is186()&&!!it&&!!it.dob&&ageOn(it.dob)>=18&&/test|Studied/.test(it.en_ok||""),i:"For example “PTE, 4 May 2026, reference …, overall 45” or “Bachelor of Arts, India, 2015 to 2018, taught in English”."},
   {k:"custody",t:"radio",l:"Does anyone else (for example the other parent) have custody, access or guardianship rights for this child?",req:1,opts:YN,def:"No",show:(d,it)=>isKid(it)&&ageOn(it.dob)<18,i:"For children under 18. If both parents are coming to Australia together, answer No."},
   {k:"custody_det",t:"text",l:"Who, and what rights do they have?",req:1,show:(d,it)=>isKid(it)&&ageOn(it.dob)<18&&it.custody==="Yes",i:"Their name and relationship to the child, for example “Father – shared custody”. They may need to sign Form 1229."}]},
- {k:"fam_non",t:"radio",l:"Do you have a partner or children who are NOT included, and who are not Australian citizens or permanent residents?",req:1,opts:YN,def:"No",show:()=>is186(),i:"The 186 application asks about every member of your family unit who is not coming with you."},
- {k:"non",t:"repeat",item:"Family member not included",add:"Add another",min:1,show:d=>is186()&&d.fam_non==="Yes",fields:[
+ {k:"fam_non",t:"radio",l:d=>!hasPtr(d)?"Do you have any children who are NOT included, and who are not Australian citizens or permanent residents?":hasKids(d)?"Do you have a partner or children who are NOT included, and who are not Australian citizens or permanent residents?":"Do you have a partner who is NOT included, and who is not an Australian citizen or permanent resident?",req:1,opts:YN,def:"No",show:d=>is186()&&anyFam(d),i:"The 186 application asks about every member of your family unit who is not coming with you."},
+ {k:"non",t:"repeat",item:"Family member not included",add:"Add another",min:1,show:d=>is186()&&anyFam(d)&&d.fam_non==="Yes",fields:[
   {k:"relp",t:"select",l:"Relationship to you",req:1,w:"half",opts:d=>partnerRel(d).concat(KIDS),i:"How this person is related to you."},
   {k:"name",t:"text",l:"Full name",req:1,w:"half",i:"As in their passport."},
   {k:"sex",t:"select",l:"Sex",req:1,w:"half",opts:["Female","Male","Other"],i:"As in their passport."},
