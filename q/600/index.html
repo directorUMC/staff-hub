@@ -484,7 +484,6 @@ const SECTIONS=[
  {k:"loc",t:"radio",l:"Are you in Australia right now?",req:1,opts:YN,i:"The application asks where you are on the day it is lodged. Most visitors apply from their home country, so the answer is usually No. If you are travelling soon, tell us where you will be when we lodge."},
  {k:"loc_country",t:"select",opts:COUNTRIES,l:"Which country are you in?",req:1,w:"half",show:eq("loc","No"),i:"The country you are in now. The Department uses this to decide which office handles your application."},
  {k:"loc_status",t:"select",l:"Your status in that country",req:1,w:"half",show:eq("loc","No"),opts:["Citizen","Permanent resident","Visa holder","Other"],i:"Choose Citizen if you hold that country's passport. Choose Visa holder if you are there on a work, student or visitor visa."},
- {k:"cur_visa",t:"text",l:"Which Australian visa do you hold now, and when does it end?",req:1,show:eq("loc","Yes"),i:"For example “Visitor visa (subclass 600) – ends 15 March 2027”. You can check this in VEVO or on your visa grant letter."},
  {k:"res_country",t:"select",opts:COUNTRIES,l:"Which country is your usual country of residence?",req:1,w:"half",def:"India",show:d=>d.loc==="Yes"||(!!d.loc_status&&d.loc_status!=="Citizen"&&d.loc_status!=="Permanent resident"),i:"The country you normally live in. We've put India because most of our visitors live there – change it if you live somewhere else."}
 ]},
 {id:"home",title:"Your address",intro:"Your home address in the country you are in now. Start typing and choose your address from the list, or type it in.",fields:[
@@ -514,7 +513,7 @@ const SECTIONS=[
  {k:"study",t:"radio",l:"Do you plan to do any study or training in Australia?",req:1,opts:YN,i:"A Visitor visa allows study or training for no more than 3 months in total. Most visitors answer No."},
  {k:"study_det",t:"text",l:"What will you study, where, and for how long?",req:1,show:eq("study","Yes"),i:"For example “English conversation class, 6 weeks”."},
  {k:"stay",t:"select",l:"Where will you stay in Australia?",req:1,w:"half",opts:["With my family or friends","Hotel or rented accommodation","Accommodation in a tour package","Other"],i:"Tell us where you will live during the visit."},
- {k:"stay_det",t:"textarea",l:"Give details of your accommodation",req:1,show:d=>!!d.stay&&d.stay!=="With my family or friends",i:"The name and address of the hotel or accommodation, or tour package details. Please upload your booking in the documents step if you have one."},
+ {k:"stay_det",t:"textarea",l:"Give details of your accommodation",req:1,show:d=>!!d.stay&&d.stay!=="With my family or friends",i:"The name and address of the hotel or accommodation, or tour package details. Please upload your booking in the documents step if you have one."}
 ]},
 {id:"companions",title:"Applying with you",intro:"Husbands, wives and children often visit together. Each person must lodge their own Visitor visa application, but we prepare them together and link them. Answers that are the same as yours are taken from your answers – here we only ask what is different for each person.",fields:[
  {k:"co_app",t:"radio",l:"Is anyone else applying for a Visitor visa together with you (for example your husband, wife or children)?",req:1,opts:YN,i:"Answer Yes if another person will travel with you and wants Upright to prepare their Visitor visa too. Each person needs a separate application, even a baby. We will use your answers for things that are the same, such as your travel dates, host and funds."},
@@ -522,9 +521,6 @@ const SECTIONS=[
  {k:"co",t:"repeat",item:"Other applicant",add:"Add another applicant",min:1,show:hasCo,fields:[
   {k:"relp",t:"select",l:"Relationship to you",req:1,w:"half",opts:CO_REL,i:"How this person is related to you, for example Husband or wife."},
   {k:"name",t:"text",l:"Full name",req:1,w:"half",i:"Their name exactly as shown in their passport."},
-  {k:"dob",t:"date",l:"Date of birth",req:1,w:"half",chk:chkPast,i:"Their date of birth, exactly as in their passport. We may have filled this in from their passport – please check it."},
-  {k:"sex",t:"select",l:"Sex",req:1,w:"half",opts:SEX,i:"As shown in their passport."},
-  {k:"pp_no",t:"text",l:"Passport number",w:"half",i:"Optional. From their passport photo page, for example W1234567. We take the other passport details from the copy you send."},
   {k:"minor",t:"radio",l:"Is this child under 18?",req:1,opts:YN,show:(d,it)=>coChild(it),i:"Children under 18 need extra documents, such as a school leave letter and consent from any parent who is not travelling."},
   {k:"same_addr",t:"radio",l:"Do they live at the same address as you?",req:1,opts:YN,i:"Choose No if they live at a different home address."},
   {k:"addr",t:"textarea",l:"Their home address",req:1,geo:"full",show:ieq("same_addr","No"),i:"Start typing and choose from the list, or type the full address including town, state and postcode."},
@@ -534,8 +530,6 @@ const SECTIONS=[
   {k:"on",t:"radio",l:"Have they ever been known by any other name?",req:1,opts:YN,i:"A name at birth, previous married name, alias or different spelling on any document."},
   {k:"on_det",t:"text",l:"Their other name(s) and why",req:1,show:ieq("on","Yes"),i:"For example “Rani, Meera – name before marriage”."},
   {k:"nid",t:"radio",l:"Do they have a national identity card? (e.g. Aadhaar card for Indian nationals)",req:1,opts:YN,i:"For example an Aadhaar card. If Yes, please send a copy."},
-  {k:"nid_name",t:"text",l:"Name of their national ID card",req:1,w:"half",show:ieq("nid","Yes"),i:"For example Aadhaar."},
-  {k:"nid_no",t:"text",l:"Their national ID number",req:1,w:"half",show:ieq("nid","Yes"),i:"The number exactly as it appears on the card."},
   {k:"hx",t:"radio",l:"Have they had a health examination for an Australian visa in the last 12 months?",req:1,opts:YN,i:"A medical with a Bupa Medical Visa Services clinic or panel doctor for any Australian visa in the last 12 months."},
   {k:"same_hist",t:"radio",l:"Is their travel and visa history the same as yours?",req:1,opts:["Yes – the same as mine","No – it is different"],i:"Choose ‘the same’ if they went on the same overseas trips as you, visited Australia at the same times and had the same visa refusals (if any). Otherwise tell us what is different."},
   {k:"hist_det",t:"textarea",l:"What is different in their travel or visa history?",req:1,show:(d,it)=>!!it&&/^No/.test(it.same_hist||""),i:"Countries visited in the last 10 years with dates, earlier visits to Australia, and any visa refused or cancelled for any country."},
@@ -561,7 +555,6 @@ const SECTIONS=[
   {k:"a_suburb",t:"text",l:"Suburb",req:1,w:"half",show:(d,it)=>!(it&&it.addr_same==="Yes"),i:"The suburb of their home address."},
   {k:"a_state",t:"select",l:"State or territory",req:1,w:"half",opts:AU_STATES,show:(d,it)=>!(it&&it.addr_same==="Yes"),i:"The state or territory they live in."},
   {k:"a_post",t:"text",l:"Postcode",req:1,w:"half",im:"numeric",show:(d,it)=>!(it&&it.addr_same==="Yes"),chk:chkPost(()=>"Australia"),i:"The 4-digit postcode of their home address, for example 3030."},
-  {k:"dob",t:"date",l:"Their date of birth",w:"half",chk:chkPast,i:"Optional. From their passport or citizenship certificate. We may have filled this in from their documents – please check it."},
   {k:"mob",t:"tel",l:"Their mobile number",req:1,w:"half",i:"Their Australian mobile number, for example 0412 345 678."},
   {k:"em",t:"email",l:"Their email address",w:"half",i:"Optional, but helpful. The Department may contact your host."}]}
 ]},
@@ -575,20 +568,15 @@ const SECTIONS=[
  {k:"cit",t:"radio",l:"Are you a citizen of any country other than the country of your passport?",req:1,opts:YN,def:"No",i:"Answer Yes if you hold citizenship of a second country, even without a passport from it. Most visitors answer No."},
  {k:"cit_list",t:"text",l:"Which other country or countries?",req:1,show:eq("cit","Yes"),i:"List every other country you are a citizen of, for example Canada."},
  {k:"opp",t:"radio",l:"Do you have any other current passport or travel document?",req:1,opts:YN,def:"No",i:"For example a second passport. Don't count your main passport or passports that have expired."},
- {k:"opp_det",t:"text",l:"Which country and type of document?",req:1,show:eq("opp","Yes"),i:"For example “Canada – passport”. Please send us a copy."},
  {k:"nid",t:"radio",l:"Do you have a national identity card from your home country? (e.g. Aadhaar card for Indian nationals)",req:1,opts:YN,def:"Yes",i:"For example an Aadhaar card (India), CNIC (Pakistan), NIC (Sri Lanka) or citizenship card (Nepal). If Yes, please upload a copy in the documents step."},
- {k:"nid_name",t:"text",l:"Name of the national ID card",req:1,w:"half",show:eq("nid","Yes"),i:"The name of the card, for example Aadhaar, CNIC, NIC or Citizenship Certificate."},
- {k:"nid_no",t:"text",l:"National ID number",req:1,w:"half",show:eq("nid","Yes"),i:"The ID number exactly as it appears on the card, for example the 12-digit Aadhaar number."},
  {k:"hx",t:"radio",l:"Have you had a health examination for an Australian visa in the last 12 months?",req:1,opts:YN,i:"A medical examination with a Bupa Medical Visa Services clinic or panel doctor for any Australian visa. Answer No if your last one was more than 12 months ago."},
- {k:"hx_det",t:"text",l:"Which visa was it for, and roughly when?",req:1,show:eq("hx","Yes"),i:"For example “Visitor visa – March 2026”."},
- {k:"hap",t:"text",l:"HAP ID, if you know it",w:"half",show:eq("hx","Yes"),i:"The 8-digit number on your health examination referral letter. Leave blank if you don't have it and we'll find it."}
+ {k:"hx_det",t:"text",l:"Which visa was it for, and roughly when?",req:1,show:eq("hx","Yes"),i:"For example “Visitor visa – March 2026”."}
 ]},
 {id:"family",title:"Family at home",intro:"The Department asks about your family members who are not coming to Australia with you. This also shows your ties to home.",fields:[
  {k:"fam_non",t:"radio",l:"Do you have a husband, wife or partner, children or other dependants who are NOT travelling with you?",req:1,opts:YN,i:"Include your partner and all your children of any age who are staying behind, and anyone else who depends on you. Don't include anyone applying with you, or family members who are Australian citizens or permanent residents (for example your host)."},
  {k:"non",t:"repeat",item:"Family member staying at home",add:"Add another family member",min:1,show:eq("fam_non","Yes"),fields:[
   {k:"relp",t:"select",l:"Relationship to you",req:1,w:"half",opts:HOME_REL,i:"How this person is related to you."},
   {k:"name",t:"text",l:"Full name",req:1,w:"half",i:"Their full name as shown in their passport or birth certificate."},
-  {k:"sex",t:"select",l:"Sex",req:1,w:"half",opts:SEX,i:"As shown in their passport or birth certificate."},
   {k:"dob",t:"date",l:"Date of birth",req:1,w:"half",chk:chkPast,i:"Their exact date of birth, as in their passport or birth certificate."},
   {k:"cob",t:"select",opts:COUNTRIES,l:"Country of birth",req:1,w:"half",i:"The country where they were born. We may have filled this in from their documents – please check it."},
   {k:"citz",t:"select",opts:COUNTRIES,l:"Citizenship",req:1,w:"half",i:"The country they are a citizen of, for example India. We may have filled this in from their documents – please check it."},
@@ -596,27 +584,15 @@ const SECTIONS=[
 ]},
 {id:"work",title:"Work or studies",intro:"What you do now. Your job letters, payslips or business papers give us the detail; we need the rest from you.",fields:[
  {k:"emp",t:"select",l:"What do you do now?",req:1,w:"half",opts:["Employed","Self-employed or business owner","Farmer","Retired","Student","Home duties / homemaker","Not working","Other"],i:"Choose the option that best describes you today."},
- {k:"emp_name",t:"text",l:"Employer name",req:1,w:"half",show:empIs("Employed"),i:"The name of the organisation you work for."},
- {k:"emp_role",t:"text",l:"Your job title",req:1,w:"half",show:empIs("Employed"),i:"For example Teacher, Accountant or Clerk."},
- {k:"emp_from",t:"date",l:"When did you start this job?",req:1,w:"half",show:empIs("Employed"),i:"An approximate date is fine."},
- {k:"emp_addr",t:"text",l:"Workplace address",req:1,geo:"full",show:empIs("Employed"),i:"Start typing and choose from the list, or type the full address."},
  {k:"emp_leave",t:"radio",l:"Has your employer approved leave for this trip?",req:1,opts:["Yes","Not yet"],show:empIs("Employed"),i:"We need a leave letter from your employer that shows the leave dates and that you will return to work."},
- {k:"bus_name",t:"text",l:"Business name",req:1,w:"half",show:empIs("Self-employed or business owner"),i:"The registered or trading name of your business."},
  {k:"bus_type",t:"text",l:"What does the business do?",req:1,w:"half",show:empIs("Self-employed or business owner"),i:"For example “Hair salon”, “Grocery shop” or “Transport company”."},
- {k:"bus_from",t:"date",l:"Since when have you run it?",req:1,w:"half",show:empIs("Self-employed or business owner"),i:"An approximate date is fine."},
- {k:"bus_addr",t:"text",l:"Business address",req:1,geo:"full",show:empIs("Self-employed or business owner"),i:"Start typing and choose from the list, or type the full address."},
  {k:"bus_care",t:"text",l:"Who will look after the business while you are away?",req:1,show:empIs("Self-employed or business owner"),i:"For example “My son will run the shop”."},
- {k:"farm_land",t:"text",l:"How much land do you own or farm?",req:1,w:"half",show:empIs("Farmer"),i:"For example “12 acres”. Please upload your Jamabandi or Fard, in English if you have it."},
- {k:"farm_where",t:"text",l:"Where is the land (village and district)?",req:1,w:"half",show:empIs("Farmer"),i:"For example “Rampura Phul, Bathinda”."},
  {k:"farm_care",t:"text",l:"Who will look after the farm while you are away?",req:1,show:empIs("Farmer"),i:"For example “My brother”."},
  {k:"ret_from",t:"text",l:"Where did you work before you retired, and in what role?",req:1,show:empIs("Retired"),i:"For example “Punjab State Electricity Board – Junior Engineer”."},
- {k:"ret_date",t:"date",l:"When did you retire?",req:1,w:"half",show:empIs("Retired"),i:"An approximate date is fine."},
  {k:"ret_pension",t:"radio",l:"Do you receive a pension?",req:1,opts:YN,show:empIs("Retired"),i:"If Yes, please upload your pension letter or pension booklet."},
- {k:"stu_inst",t:"text",l:"School, college or university",req:1,w:"half",show:empIs("Student"),i:"The name of the place where you study."},
- {k:"stu_course",t:"text",l:"Course or class",req:1,w:"half",show:empIs("Student"),i:"For example “Year 11” or “Bachelor of Commerce, 2nd year”."},
  {k:"stu_leave",t:"radio",l:"Has your school or college approved leave for this trip?",req:1,opts:["Yes","Not yet"],show:empIs("Student"),i:"We need a letter from the principal approving your leave."},
  {k:"sup_home",t:"textarea",l:"Who supports you financially at home? (optional)",show:empIs("Home duties / homemaker","Not working"),i:"For example “My husband, who runs Bobby Hair Dressers, and my children support me.”"},
- {k:"emp_det",t:"textarea",l:"Tell us what you do",req:1,show:empIs("Other"),i:"A few sentences is enough."},
+ {k:"emp_det",t:"textarea",l:"Tell us what you do",req:1,show:empIs("Other"),i:"A few sentences is enough."}
 ]},
 {id:"money",title:"Money",intro:"How your trip and your stay in Australia will be paid for.",fields:[
  {k:"pay",t:"select",l:"Who will pay for your trip and stay?",req:1,opts:["I will pay for everything myself","Someone else will pay for everything","I will pay some, and someone else will help"],i:"The Department asks how your stay will be funded – for example your own savings, or support from your family."},
@@ -630,11 +606,8 @@ const SECTIONS=[
 ]},
 {id:"ins",title:"Health insurance",intro:"Visitors are not covered by Medicare, so health insurance for the whole stay is strongly recommended – and for longer stays and parents it is often a condition of the visa.",fields:[
  {k:"ins",t:"select",l:"Do you have health insurance for this trip?",req:1,opts:["Yes – I already have health insurance for this trip","No – I'll buy it now with the links below","No – please arrange it for me","Not sure"],i:"Overseas Visitor Health Cover (OVHC) or travel insurance that covers medical treatment in Australia. If you're not sure, choose Not sure and we'll help."},
- {k:"ins_type",t:"select",l:"Type of cover",req:1,w:"half",opts:["Overseas Visitor Health Cover (OVHC)","Travel insurance","Reciprocal Health Care Agreement (e.g. UK, NZ)","Other"],show:d=>/^Yes/.test(d.ins||""),i:"Shown on your insurance certificate."},
- {k:"ins_name",t:"text",l:"Name of the insurer",req:1,w:"half",show:d=>/^Yes/.test(d.ins||""),i:"For example Bupa or Allianz Care."},
- {k:"ins_pol",t:"text",l:"Policy number (optional)",w:"half",show:d=>/^Yes/.test(d.ins||""),i:"Optional. We take the policy dates from your certificate – please upload it in the documents step."},
  {k:"_ins_sub",t:"sub",l:d=>/arrange/.test(d.ins||"")?"We'll arrange your cover":"Buy your cover",show:d=>!!d.ins&&!/^Yes/.test(d.ins)},
- {k:"_ins_panel",t:"html",show:d=>!!d.ins&&!/^Yes/.test(d.ins),html:insPanel},
+ {k:"_ins_panel",t:"html",show:d=>!!d.ins&&!/^Yes/.test(d.ins),html:insPanel}
 ]},
 {id:"history",title:"Travel and visa history",intro:"Your passport stamps and visas show some of this. These questions cover the rest.",fields:[
  {k:"applied_au",t:"radio",l:"Have you ever visited Australia or applied for an Australian visa before (including refused applications)?",req:1,opts:YN,i:"Include every application, even one you lodged yourself or one that was refused or withdrawn."},
@@ -668,7 +641,7 @@ const SECTIONS=[
   {k:"c_any",t:"radio",l:(d,it)=>"Is the answer ‘Yes’ to any of the questions above for "+coName(it)+"?",req:1,opts:YN,i:"Answer for this person. Choose Yes if even one question applies to them."},
   {k:"c_det",t:"textarea",l:(d,it)=>"Which question applies to "+coName(it)+", and the details",req:1,show:ieq("c_any","Yes"),i:"Give dates and full details. Our team will talk to you before lodging."}]}
 ]},
-{id:"docs",title:"Upload documents",intro:"Optional. If you have your documents handy, you can upload them now and they will be sent with your answers.",fields:[
+{id:"docs",title:"Upload documents",intro:"We take many details from your documents, so we did not ask for them here. Upload them now if you have them handy, or email them to us.",fields:[
  {k:"up_q",t:"radio",l:"Would you like to upload any documents now?",req:1,opts:YN,i:"Uploading is optional. You can also email your documents to visitor@uprightmigration.com.au with your name in the subject line. Documents sent on WhatsApp can't be accepted."},
  {k:"_up_no",t:"note",show:eq("up_q","No"),l:"No problem. Please email clear colour PDF scans of your documents to visitor@uprightmigration.com.au with your name in the subject line. Documents sent on WhatsApp can't be accepted."},
  {k:"_up",t:"upload",show:eq("up_q","Yes")}

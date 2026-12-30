@@ -528,9 +528,6 @@ const SECTIONS=[
  {k:"b_legal",t:"text",l:"Legal name of the business",req:1},
  {k:"b_trading",t:"text",l:"Trading name(s)",h:"Separate multiple names with commas."},
  {k:"b_abn",t:"text",l:"ABN",req:1,w:"half",im:"numeric",chk:chkAbn},
- {k:"b_acn",t:"text",l:"ACN (companies and corporate trustees)",w:"half"},
- {k:"b_entity",t:"select",l:"Business structure",req:1,w:"half",opts:["Incorporated association","Partnership","Proprietary company","Public company","Sole trader","Statutory Authority/Government Department","Unincorporated Body","Other"]},
- {k:"b_entity_other",t:"text",l:"Describe the structure",w:"half",show:eq("b_entity","Other")},
  {k:"b_trust",t:"radio",l:"Does the business operate as a trust?",req:1,opts:YN},
  {k:"b_trust_doc",t:"file",doc:"Trust deed",l:"Please attach the trust deed (and any variations)",show:eq("b_trust","Yes")},
  {k:"b_trustee_other",t:"radio",l:"Is the business the trustee for any other business activities?",req:1,opts:YN},
@@ -538,8 +535,6 @@ const SECTIONS=[
  {k:"b_industry_type",t:"select",l:"Industry type",req:1,opts:["Accommodation and Food Services", "Administrative and Support Services", "Agriculture, Forestry and Fishing", "Arts and Recreation Services", "Construction", "Education and Training", "Electricity, Gas, Water and Waste Services", "Financial and Insurance Services", "Health Care and Social Assistance", "Information Media and Telecommunications", "Manufacturing", "Mining", "Other Services", "Professional, Scientific and Technical Services", "Public Administration and Safety", "Rental, Hiring and Real Estate Services", "Retail Trade", "Transport, Postal and Warehousing", "Wholesale Trade"]},
  {k:"b_start",t:"date",l:"Date the business started trading in Australia",req:1,w:"half",chk:chkPast},
  {k:"b_desc",t:"textarea",l:"What does the business do?",req:d=>has(d,"n186")},
- {k:"b_turnover",t:"number",l:"Annual turnover for the last financial year ($)",req:nom,w:"half",show:nom},
- {k:"b_payroll",t:"number",l:"Gross payroll for the last financial year ($)",req:1,w:"half",show:d=>has(d,"n186")},
  {k:"b_address",t:"textarea",l:"Principal place of business",req:1,h:"Street address, suburb, state and postcode."},
  {k:"b_postal_same",t:"radio",l:"Is the postal address the same?",opts:YN},
  {k:"b_postal",t:"textarea",l:"Postal address",show:eq("b_postal_same","No")},
@@ -553,10 +548,6 @@ const SECTIONS=[
  {k:"b_social_links",t:"textarea",l:"Social media pages",h:"Paste the links to your Facebook, Instagram, LinkedIn or other pages.",show:eq("b_online","Yes")},
  {k:"b_franchise",t:"radio",l:"Is the business part of a franchise?",opts:YN},
  {k:"b_franchise_name",t:"text",l:"Franchise name",show:eq("b_franchise","Yes")},
- {k:"b_franchise_suburb",t:"text",l:"Franchise location – suburb",w:"half",show:eq("b_franchise","Yes")},
- {k:"b_franchise_postcode",t:"text",l:"Franchise location – postcode",w:"half",im:"numeric",chk:chkPost(()=>"Australia"),show:eq("b_franchise","Yes")},
- {k:"b_franchise_start",t:"date",l:"Franchise agreement start date",w:"half",show:eq("b_franchise","Yes")},
- {k:"b_franchise_end",t:"date",l:"Franchise agreement end date",w:"half",chk:chkAfter("b_franchise_start","The end date can't be before the start date."),show:eq("b_franchise","Yes")},
  {k:"b_overseas",t:"radio",l:"Does the business, or a related entity, operate outside Australia?",opts:YN},
  {k:"b_overseas_det",t:"textarea",l:"Overseas operations",show:eq("b_overseas","Yes")}
 ]},
@@ -566,7 +557,6 @@ const SECTIONS=[
  {k:"owners",t:"repeat",item:"Person",add:"Add another person",min:1,show:d=>!isAssoc(d)||d.o_more==="Yes",fields:[
   {k:"o_name",t:"text",l:"Full name",req:1,w:"half"},
   {k:"o_role",t:"select",l:"Role",req:1,w:"half",opts:["Director","Director and shareholder","Shareholder","Owner (sole trader)","Partner","Trustee","Beneficiary","Other"]},
-  {k:"o_sex",t:"select",l:"Sex",w:"half",opts:["Female","Male","Other"]},
   {k:"o_dob",t:"date",l:"Date of birth",w:"half",chk:chkPast},
   {k:"o_status",t:"select",l:"Residency status",w:"half",opts:["Australian citizen","Australian permanent resident","New Zealand citizen","Temporary visa holder","Lives overseas"]},
   {k:"o_since",t:"date",l:"Involved in the business since",w:"half"}]},
@@ -597,7 +587,7 @@ const SECTIONS=[
  {k:"_wfcheck",t:"note",warn:1,live:1,l:d=>wfCheck(d)},
  {k:"_wf4",t:"sub",l:"Other arrangements"},
  {k:"w_hire",t:"radio",l:"Do you use labour hire or contractors for core work?",opts:YN},
- {k:"w_hire_det",t:"textarea",l:"Labour hire or contractor arrangements",show:eq("w_hire","Yes")},
+ {k:"w_hire_det",t:"textarea",l:"Labour hire or contractor arrangements",show:eq("w_hire","Yes")}
 ]},
 {id:"nomination",title:"Nomination details",intro:"A few details about each position you're nominating. Ask us if you're not sure about the occupation.",show:nom,fields:[
  {k:"positions",t:"repeat",item:"Position",add:"+ Add another position",min:1,titleKey:"p_title",show:nom,fields:[
@@ -656,10 +646,6 @@ const SECTIONS=[
   {k:"ad_where",t:"text",l:"Where was it advertised?",req:1,w:"half"},
   {k:"ad_date",t:"date",l:"Date it was published",req:1,w:"half",chk:chkPast},
   {k:"ad_len",t:"select",l:"How long was it open?",req:1,w:"half",opts:["Less than 28 days","28 days to 3 months","More than 3 months"]},
-  {k:"ad_title",t:"text",l:"Job title in the ad",req:1,w:"half"},
-  {k:"ad_sal",t:"radio",l:"Did the ad show the salary?",req:1,opts:YN},
-  {k:"ad_sal_amt",t:"number",l:"Salary shown ($ a year)",req:1,w:"half",show:(d,it)=>!!it&&it.ad_sal==="Yes"},
-  {k:"ad_ft",t:"radio",l:"Was it advertised as full-time?",req:1,opts:YN,def:"Yes"},
   {k:"ad_apps",t:"number",l:"Applications received",req:1,w:"half"},
   {k:"ad_offered",t:"number",l:"Applicants offered the job (not counting the worker)",req:1,w:"half",def:"0"},
   {k:"ad_why",t:"textarea",l:"Why weren't the other applicants suitable?",req:(d,it)=>!!it&&+it.ad_apps>0,show:(d,it)=>!!it&&+it.ad_apps>0}]}
