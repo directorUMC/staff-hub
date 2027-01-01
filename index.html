@@ -33,7 +33,7 @@
   var HUB = "https://script.google.com/macros/s/AKfycbwcF5ZOVAOZNKTQyKTvxB7vZCEMFYGXS7HEfAU59vsotZayAPkVjmUDgHzygd2WMeuRGw/exec";
   var frame = document.getElementById("hub");
   var p = new URLSearchParams(location.search), keep = new URLSearchParams();
-  ["code", "state", "error"].forEach(function (k) { if (p.has(k)) keep.set(k, p.get(k)); });
+  ["code", "state", "error", "realmId"].forEach(function (k) { if (p.has(k)) keep.set(k, p.get(k)); });
   if (location.search) history.replaceState(null, "", location.pathname + location.hash);
   /* Direct link to one tool: hub.uprightmigration.com.au/#open-<tool id>. Kept for 10 minutes in this tab so it
      survives the Google sign-in round trip; a plain visit without the link forgets it. */
