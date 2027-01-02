@@ -109,6 +109,7 @@ input.pre{background:var(--accent-soft)}
 .sub{grid-column:1/-1;margin:10px 0 -6px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--serif);font-weight:600;font-size:18px}
 .note{grid-column:1/-1;font-size:14px;color:var(--ink);background:var(--accent-soft);border-radius:6px;padding:10px 14px;margin:0}
 .note.warn{background:var(--flag-soft)}
+#rgDlg{border:0;border-radius:16px;padding:24px;max-width:560px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px rgba(8,30,60,.35);color:inherit}#rgDlg::backdrop{background:rgba(8,24,44,.55)}#rgDlg h2{margin:0 44px 10px 0;font-size:21px;line-height:1.25}#rgDlg p{margin:0 0 12px}#rgDlg .rgc{display:grid;gap:8px;margin:0 0 14px}#rgDlg .rgc label{align-items:flex-start;width:100%}#rgDlg .rgs{font-size:14px}#rgDlg .rgb{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}#rgDlg .btn:disabled{opacity:.45;cursor:not-allowed}.rgx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:#F6C9C4;color:#111;font-size:22px;line-height:1;cursor:pointer}.rgok{margin:0}@media(max-width:560px){#rgDlg{padding:18px}#rgDlg .rgb .btn{width:100%}}
 .qlist{grid-column:1/-1;margin:0;padding:18px 20px 18px 44px;display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:14.5px}
 .qlist li{padding-left:4px}
 .qlist li::marker{color:var(--accent);font-weight:600}
@@ -333,6 +334,12 @@ const relpOpts=d=>partnerRel(d).concat(hasKids(d)?KIDS:[]);
 const ptrIn=d=>isGsm()&&hasFam(d)&&Array.isArray(d.inc)&&d.inc.some(x=>x&&/partner|spouse/i.test(x.relp||""));
 const STATUS_AU=["Australian citizen","Australian permanent resident","New Zealand citizen","Temporary visa in Australia","Not in Australia","Not applicable (deceased)"];
 const who=d=>["Me"].concat(famNames(d));
+/* Regional study (Prince, 2 Jan 2027): Migration Regulations, Schedule 6D, item 6D101 – the Australian study requirement is met, every campus is regional, the person lived
+   in a regional area while doing the course (the Department reads this as the whole course), and none of it was distance education. Only facts are asked; an agent decides. */
+const RG={title:"Please confirm your regional study",lead:"Regional study points need all of this to be true, for every course you count:",
+ ticks:["I did the whole course at a regional campus, from start to finish. No online study, and no credit from study at a campus that is not regional.","I lived in a regional area for the whole course.","These full courses add up to at least 2 academic years (92 weeks)."],
+ warn:"Part of a course does not meet this. For example, 2 regional years of a 3 or 4 year degree. Two or more courses can be added together only if each one was fully regional.",
+ care:"Your answer goes into your visa application. Wrong information can lead to a refusal."};
 /* warnings the client saw (none for these visas) */
 function qWarnings(){return [];}
 
@@ -523,7 +530,9 @@ const SECTIONS=[
 {id:"study",title:"Education",intro:"Your certificates and transcripts give us your finished courses.",show:()=>OLD()&&!isP1(),fields:[
  {k:"edu_more",t:"radio",l:()=>isP2()?"Since your temporary partner visa, have you started a course that you did not finish, or are you still studying one?":"Have you started a course that you did not finish, or are you still studying one?",req:1,opts:YN,i:"We only need the courses your certificates don't show."},
  {k:"edu_more_det",t:"textarea",l:"Course, school, country, start date, and when you left or will finish",req:1,show:eq("edu_more","Yes"),i:"One line for each course."},
- {k:"rg",t:"radio",l:"Did you study for at least two years in a designated regional area of Australia?",req:1,opts:["Yes","No","Not sure"],show:()=>isGsm(),i:"If you're not sure, choose Not sure. We will check the campus postcode."}
+ {k:"rg",t:"radio",l:"Did you study for at least two years in a designated regional area of Australia?",req:1,opts:["Yes","No","Not sure"],show:()=>isGsm(),i:"If you're not sure, choose Not sure. We will check the campus postcode."},
+ {k:"rg_ok",t:"pop",l:"Regional study: "+RG.ticks.join(" "),req:1,show:d=>isGsm()&&d.rg==="Yes"},
+ {k:"rg_det",t:"textarea",l:"For each of these courses: the course, campus town, start and finish date, and the suburb where you lived",req:1,show:d=>isGsm()&&d.rg==="Yes"&&!!d.rg_ok,i:"One line for each course. For example “Diploma of Nursing, Ballarat, 3 February 2023 to 28 November 2024, lived in Ballarat”."}
 ]},
 {id:"english",title:"Language",intro:"",show:()=>OLD()||N("462","417","407","403","400"),fields:[
  {k:"lang",t:"select",l:"Your main language",req:1,w:"half",opts:LANGS,i:"The language you speak most at home, for example Punjabi."},
@@ -883,6 +892,7 @@ function fieldHTML(f,base,scope,miss){
     case "select":return `<div class="${cls}"><label for="${id}">${esc(L)}${star}${infoBtn(id,f)}</label>${tipBox(id,f)}<select id="${id}"${isPre?' class="pre"':""} data-path="${path}" data-ctl="1"><option value="">Select…</option>${optsOf(f).map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("")}</select>${err}</div>`;
     case "radio":return `<div class="${cls}" role="radiogroup" aria-labelledby="${id}_l"><span class="lab" id="${id}_l">${esc(L)}${star}${infoBtn(id,f)}</span>${tipBox(id,f)}<div class="seg">${optsOf(f).map(o=>`<label${o===v?' class="on"':""}><input type="radio" name="${id}" value="${esc(o)}" data-path="${path}" data-ctl="1"${o===v?" checked":""}><span>${esc(o)}</span></label>`).join("")}</div>${err}</div>`;
     case "checks":{const a=Array.isArray(v)?v:[];return `<div class="${cls}"><span class="lab">${esc(L)}${star}${infoBtn(id,f)}</span>${tipBox(id,f)}<div class="checks">${optsOf(f).map(o=>`<label${a.includes(o)?' class="on"':""}><input type="checkbox" value="${esc(o)}" data-path="${path}" data-ctl="1" data-multi="1"${a.includes(o)?" checked":""}><span>${esc(o)}</span></label>`).join("")}</div>${err}</div>`;}
+    case "pop":return `<div class="${cls}">${v?`<p class="note rgok"><b>✓ Confirmed.</b> Every course was fully regional, you lived there the whole time, and the courses add up to at least 2 academic years. <button type="button" class="btn link" data-rg>Read it again</button></p>`:`<button type="button" class="btn primary" data-rg>Confirm your regional study</button>`}${err.replace("Please answer this question.","Please confirm this, or change your answer above.")}</div>`;
     case "confirm":return `<div class="${cls}"><span class="lab">${esc(L)}${infoBtn(id,f)}</span>${tipBox(id,f)}<ul class="stmts">${f.stmts.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><div class="checks"><label${v===true?' class="on"':""}><input type="checkbox" id="${id}" data-path="${path}" data-ctl="1" data-bool="1"${v===true?" checked":""}><span><b>${esc(f.box)}</b>${star}</span></label></div>${err}</div>`;
     case "repeat":{
       const arr=ensureMin(f,base);
@@ -1113,6 +1123,7 @@ form.addEventListener("change",e=>{
   if(el.dataset.bool)setPath(p,el.checked);
   else if(el.dataset.multi){let a=getPath(p);a=Array.isArray(a)?a.slice():[];if(el.checked){if(!a.includes(el.value))a.push(el.value);}else a=a.filter(x=>x!==el.value);setPath(p,a);}
   else setPath(p,el.value);
+  if(p.join()==="rg"){delete data.rg_ok;if(el.value==="Yes")setTimeout(rgAsk);}
   saveLocal();
   if(layoutKey()!==before){const y=scrollY;render();scrollTo(0,y);return;}
   // same questions still showing: just update the selected look in place
@@ -1121,6 +1132,16 @@ form.addEventListener("change",e=>{
   const fw=el.closest(".f");if(fw&&!isEmpty(getPath(p)))fw.classList.remove("invalid");
   refreshNotes();renderRail(visibleSections());
 });
+/* asked as soon as the client says Yes to regional study: three facts to tick, then Yes. Closing it changes nothing, but the page asks again before it can be sent. */
+function rgAsk(){
+  let w=document.getElementById("rgDlg");if(w)w.remove();w=document.createElement("dialog");w.id="rgDlg";w.setAttribute("aria-labelledby","rgT");
+  w.innerHTML=`<button type="button" class="rgx" data-r="x" aria-label="Close">×</button><h2 id="rgT">${esc(RG.title)}</h2><p>${esc(RG.lead)}</p><div class="checks rgc">${RG.ticks.map((t,i)=>`<label><input type="checkbox" data-t="${i}"><span>${esc(t)}</span></label>`).join("")}</div><p class="note warn"><b>Please note:</b> ${esc(RG.warn)}</p><p class="rgs">${esc(RG.care)}</p><div class="rgb"><button type="button" class="btn primary" data-r="Yes" disabled>Yes, all of this is true</button><button type="button" class="btn" data-r="No">No, not all of it</button><button type="button" class="btn" data-r="Not sure">I'm not sure</button></div>`;
+  w.addEventListener("change",()=>{const c=[...w.querySelectorAll("[data-t]")];c.forEach(x=>x.closest("label").classList.toggle("on",x.checked));w.querySelector('[data-r="Yes"]').disabled=!c.every(x=>x.checked);});
+  w.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=b.dataset.r;w.close();if(r==="x")return;if(r==="Yes"){data.rg="Yes";data.rg_ok="Yes, all of this is true (confirmed "+fmtDate(todayStr())+")";}else{data.rg=r;delete data.rg_ok;}
+    logEvent("Regional study: "+(r==="Yes"?"confirmed":r));saveLocal();const y=scrollY;render();scrollTo(0,y);});
+  w.addEventListener("close",()=>w.remove());document.body.append(w);w.showModal();
+}
+form.addEventListener("click",e=>{if(e.target.closest("[data-rg]"))rgAsk();});
 function layoutKey(){
   const secs=visibleSections();const out=[secs.map(x=>x.id).join(",")];
   if(view!=="form")return out.join("|");
